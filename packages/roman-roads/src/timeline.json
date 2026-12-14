@@ -1,0 +1,317 @@
+{
+  "v": 1,
+  "about": "roman-roads's chapters and timed changes (tools/engine/SPEC.md, \"The timeline as data\"): the Earth, then the four kinds of route one after another, then the network's places, sized by degree and then by betweenness.",
+  "chapters": [
+    {
+      "key": "title",
+      "name": "The Earth",
+      "a": 0,
+      "b": 14
+    },
+    {
+      "key": "roads",
+      "name": "Roads",
+      "a": 14,
+      "b": 34
+    },
+    {
+      "key": "net",
+      "name": "Network",
+      "a": 34,
+      "b": 60
+    }
+  ],
+  "start": {
+    "earth_main": 0,
+    "earth_sec": 0,
+    "earth_river": 0,
+    "earth_sea": 0,
+    "earth_nodes": 0,
+    "earth_btw": 0,
+    "earth_leg": 0,
+    "earth_melt": 0,
+    "earth_city": 0
+  },
+  "narration": {
+    "about": "The narration's timing (tools/engine/SPEC.md, \"The narration as data\"): sync, [time in the recording, story time] pairs, by which the story is stretched to its voice, and ends, where each chapter's words end in the recording (seconds by chapter key; a slideshow stop lets the voice finish there). node tools/voice/narrate.mjs roman-roads writes both from a synthetic voice, with audio/narration.mp3 (tools/voice/README.md). Before that the story keeps its own clock: one pair at its start and one at its end, [[0, 0], [its end, its end]], and no ends; the last pair is the last chapter's end (the build checks it), so change it with the chapters.",
+    "sync": [
+      [
+        0,
+        0
+      ],
+      [
+        60,
+        60
+      ]
+    ],
+    "ends": {}
+  },
+  "ev": [
+    {
+      "t": 0,
+      "on": "camera",
+      "what": "cam",
+      "note": "low over Africa, looking north at the legionary on Rome",
+      "set": "earth",
+      "view": "leg0",
+      "spin": 0
+    },
+    {
+      "t": 0.2,
+      "on": "earth",
+      "what": "show",
+      "dur": 1.8
+    },
+    {
+      "t": 0.6,
+      "on": "panel",
+      "what": "line",
+      "line": "title.title"
+    },
+    {
+      "t": 1,
+      "on": "earth_leg",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the legionary forms, feet first"
+    },
+    {
+      "t": 1.6,
+      "on": "panel",
+      "what": "line",
+      "line": "title.lede"
+    },
+    {
+      "t": 2,
+      "on": "sound",
+      "what": "cue",
+      "name": "whoosh",
+      "set": "earth",
+      "at": "centre",
+      "note": "the Earth comes in"
+    },
+    {
+      "t": 4.2,
+      "on": "panel",
+      "what": "line",
+      "line": "title.legion"
+    },
+    {
+      "t": 6,
+      "on": "panel",
+      "what": "line",
+      "line": "title.earth"
+    },
+    {
+      "t": 8,
+      "on": "panel",
+      "what": "line",
+      "line": "title.credits"
+    },
+    {
+      "t": 10.5,
+      "on": "earth_melt",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 5.5,
+      "note": "he melts into the main roads"
+    },
+    {
+      "t": 12,
+      "on": "camera",
+      "what": "cam",
+      "note": "slowly round him",
+      "set": "earth",
+      "view": "leg1",
+      "spin": 0
+    },
+    {
+      "t": 14.5,
+      "on": "earth_main",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2
+    },
+    {
+      "t": 14.6,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.title"
+    },
+    {
+      "t": 15.2,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.intro"
+    },
+    {
+      "t": 15.3,
+      "on": "earth_city",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 0.2,
+      "note": "only the great cities junctions"
+    },
+    {
+      "t": 15.5,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "med",
+      "spin": 0,
+      "note": "from above as the roads come in"
+    },
+    {
+      "t": 15.5,
+      "on": "earth_nodes",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 1,
+      "note": "the great cities marked as the roads come in"
+    },
+    {
+      "t": 16,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.main"
+    },
+    {
+      "t": 19.5,
+      "on": "earth_sec",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2.5
+    },
+    {
+      "t": 19.5,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.sec"
+    },
+    {
+      "t": 23,
+      "on": "earth_river",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2.5
+    },
+    {
+      "t": 23,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.river"
+    },
+    {
+      "t": 23.5,
+      "on": "earth_nodes",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 1
+    },
+    {
+      "t": 25,
+      "on": "earth_city",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 0.2
+    },
+    {
+      "t": 26.5,
+      "on": "earth_sea",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2.5
+    },
+    {
+      "t": 26.5,
+      "on": "panel",
+      "what": "line",
+      "line": "roads.sea"
+    },
+    {
+      "t": 34.6,
+      "on": "panel",
+      "what": "line",
+      "line": "net.title"
+    },
+    {
+      "t": 35.2,
+      "on": "panel",
+      "what": "line",
+      "line": "net.intro"
+    },
+    {
+      "t": 36,
+      "on": "earth_nodes",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2
+    },
+    {
+      "t": 38,
+      "on": "panel",
+      "what": "line",
+      "line": "net.deg"
+    },
+    {
+      "t": 43,
+      "on": "earth_btw",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3
+    },
+    {
+      "t": 43,
+      "on": "panel",
+      "what": "line",
+      "line": "net.btw"
+    },
+    {
+      "t": 45,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "north",
+      "spin": 0
+    },
+    {
+      "t": 47,
+      "on": "panel",
+      "what": "line",
+      "line": "net.top"
+    },
+    {
+      "t": 52,
+      "on": "panel",
+      "what": "line",
+      "line": "net.explore"
+    },
+    {
+      "t": 54,
+      "on": "panel",
+      "what": "line",
+      "line": "net.go"
+    },
+    {
+      "t": 60,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "north",
+      "spin": 0
+    }
+  ]
+}

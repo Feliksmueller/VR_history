@@ -1,0 +1,78 @@
+//#use AUD
+// ------------------------------------------------------------- narration --
+// The story's recording, audio/narration.mp3 (a human voice, recorded for this story: the clock runs on the recording's
+// time, and NARRATION_SYNC, src/timeline.json's narration, maps it to story time, piecewise, 38 pairs, as in the hand-written story), played as soon as the index lists it (node tools/packages/scan.mjs).
+// (T1) a recording a language, audio/narration-<language>.mp3 beside it for a language more (the first's where it has
+// none), changed with the language (audioLang): tools/engine/SPEC.md, "Translations as data (T1)"
+//#use narrationName narrationFile~2 hasNarration~2 audioInit~2 audioLang
+// the sound effects' places: an airport by its code on the globe set ('LHR': the set's point), none the globe's middle
+// (the shared sfxPos)
+//#use @audio
+// ================================================================== APP ==
+const APP = {
+  mode: 'story', t: 0, playing: true,
+  seek(t) { this.t = clamp(t, 0, T_END - 0.01); if (this.mode !== 'story') this.enterStory(this.t); },
+  togglePlay() { if (this.mode !== 'story') return; if (this.t >= T_END - 0.05) this.t = 0; this.playing = !this.playing; },
+  enterExplore() {
+    if (this.mode === 'explore') return;
+    this.mode = 'explore';
+    document.body.classList.add('exploring');
+    $('#btnMode').textContent = 'Replay story';
+    // carry on from the story's camera (its tilt and heading too: globeOrbitFrom) and look: every airport and route shown,
+    // the story's highlights gone, explore's closures and path on the globe
+    globeOrbitFrom(storyT(this.t));
+    const S = storyState(storyT(this.t));
+    for (const n in DEF) XS[n] = S[n];
+    Object.assign(XS, { globe_nodes: 1, globe_routes: 1, globe_xrm: 1, globe_focus: 0, globe_path: 0, globe_selp: 0, globe_x: 1, globe_a: 1 });
+    ST.labels.forEach(L => { L.el.style.opacity = 0; L.o = 0; });
+    setPathAttribute(X.path);
+    setClosedAttributes(removed);
+    updateExtraLabels();
+    $('#panel').scrollTop = 0;
+  },
+  enterStory(t) {
+    this.mode = 'story';
+    document.body.classList.remove('exploring');
+    $('#btnMode').textContent = 'Explore now';
+    setClosedAttributes(new Uint8Array(NET.N));
+    setPathAttribute(ST.path);
+    LBL.extra.forEach(L => { L.el.remove(); dropSprite(L); }); LBL.extra = [];
+    $('#tip').style.opacity = 0;
+    this.t = t || 0; this.playing = true; curCh = null;
+  },
+};
+
+//#use lastNow EXV
+//#use frameLife pageIdle frame applyTheme LOAD init loadStep warm
+// the rest of the start, the load's last step: the story's listeners, a link's place, the frame loop
+function initEnd() {
+  // the shared start (initStart, initKeys, initPlay): the theme, the buttons, the space bar and the '/' key to the search
+  // (SEARCH_KEY), playing or paused, and hp, the address's fields (&t read)
+//#use @init
+  // the story's path on the globe (explore mode puts its own there: enterExplore)
+  setPathAttribute(ST.path);
+  if (hp.has('explore')) {
+    // #airports&explore&tab=<tab>&color=<plain|deg|btw|comm>&pillars=<off|deg|btw>&k=<airports closed>&iso=<community>
+    // &q=<an airport, or A to B>, &nofly (no flight to a pick)
+    APP.enterExplore();
+    // (the tab alone, as before: pickTab's side effects, the pillars and colour a tab puts on, are for a tab picked by hand;
+    // a link says its colour and pillars itself)
+    if (hp.get('tab') && TABS.some(t => t[0] === hp.get('tab'))) { showTab(hp.get('tab')); renderAll(); updateExtraLabels(); }
+    if (COLORS.some(c => c[0] === hp.get('color'))) setView('color', hp.get('color'));
+    if (PILLARS.some(c => c[0] === hp.get('pillars'))) setView('pillars', hp.get('pillars'));
+    if (hp.get('k')) setNum('closeK', +hp.get('k') || 0);
+    if (hp.get('iso')) { X.iso = clamp(Math.round(+hp.get('iso')) || 0, -1, COMM_NAMES.length - 1); renderAll(); }
+    if (hp.get('q')) { if ($('#q')) $('#q').value = hp.get('q'); runQuery(hp.get('q')); }
+    if (hp.get('nofly')) { orbit.cur = orbit.to || orbit.cur; orbit.to = null; }
+  }
+  // the frame loop, a headset session taken over, the loading card gone
+//#use initGo
+}
+LOAD.t = setTimeout(init, 40);
+
+//#use ARR
+
+// what the app shell needs to change story (storyReturn: the inputs, the caption, the shared room's hooks, arrangements,
+// peek and dispose)
+//#use storyReturn
+});

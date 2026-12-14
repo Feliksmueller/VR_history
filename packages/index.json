@@ -1,0 +1,132 @@
+{
+  "api": 1,
+  "order": [
+    "airports",
+    "geometric-networks",
+    "empire-network",
+    "roman-roads",
+    "flock"
+  ],
+  "packages": [
+    {
+      "key": "airports",
+      "api": 1,
+      "version": "1.0.0",
+      "title": "Airports",
+      "kick": "Network theory",
+      "col": "#46d9ff",
+      "desc": "3,214 airports and 18,858 routes. Hubs, communities, shortest paths and what happens when airports close.",
+      "len": "Story 3:51 · globe",
+      "page": "Network theory, told with the world's airports",
+      "brand": "Network theory",
+      "sub": "told with the world's airports",
+      "aria": "Interactive globe of the world airline network",
+      "thing": "globe",
+      "loading": "Plotting 3,214 airports and 18,858 routes",
+      "authors": "The app's authors",
+      "life": false,
+      "list": "stories",
+      "minis": "minis.js",
+      "icon": "airports.globe",
+      "needs": 350,
+      "engine": 1,
+      "fp": "ce67adbd73ff12e6",
+      "bytes": 5072219,
+      "files": {
+        "audio/narration.mp3": "5f4b1b8b4f230902",
+        "main.js": "1301381aad172e20",
+        "minis.js": "4805c60d479a71d1",
+        "story.json": "49f5175a6ae08e4f"
+      }
+    },
+    {
+      "key": "geometric-networks",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "Geometric Random Networks",
+      "kick": "Networks in space",
+      "col": "#8fd3ff",
+      "desc": "Geometric random networks: nodes placed in space and linked by distance.",
+      "authors": "The repository authors",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "640abc90fd20b4b9",
+      "bytes": 28440,
+      "files": {
+        "main.js": "65af824529aa4121",
+        "story.json": "b06a06e51df98d24"
+      }
+    },
+    {
+      "key": "empire-network",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "Empire network",
+      "kick": "An empire as a network",
+      "col": "#8fd3ff",
+      "desc": "An empire seen as a network of places and links.",
+      "authors": "The repository authors",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "90b4d19367db2cbe",
+      "bytes": 421501,
+      "files": {
+        "main.js": "c5adca4519e8461e",
+        "story.json": "3e919f256ef60e4a"
+      }
+    },
+    {
+      "key": "roman-roads",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "Roman Roads",
+      "kick": "The Roman Empire as a network",
+      "col": "#8fd3ff",
+      "desc": "The roads, rivers and sea lanes of the Roman Empire on the globe: the busiest corridors, the shortest way between two places, and how the empire falls apart as junctions fail or are attacked.",
+      "authors": "The repository authors",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "683bca1da64af1fd",
+      "bytes": 2099200,
+      "files": {
+        "img/relief.jpg": "9a6ca4bfefa81d16",
+        "main.js": "b08f976725701369",
+        "story.json": "b1af161763a9ca73"
+      }
+    },
+    {
+      "key": "flock",
+      "api": 1,
+      "version": "1.0.0",
+      "title": "Flock",
+      "kick": "Collective motion",
+      "col": "#9db4ff",
+      "desc": "200 starlings at dusk, flying all around you. Each follows its seven nearest neighbours: a network that never stands still.",
+      "len": "Story 1:36 · then on and on",
+      "page": "A flock of starlings, all around you",
+      "brand": "Flock",
+      "sub": "starlings at dusk",
+      "aria": "Interactive 3D flock of starlings flying around you at dusk",
+      "thing": "flock",
+      "loading": "Gathering the flock",
+      "authors": "The app's authors",
+      "life": true,
+      "list": "stories",
+      "minis": "minis.js",
+      "icon": "flock.flock",
+      "needs": 321,
+      "engine": 1,
+      "fp": "88c4159e33f843df",
+      "bytes": 872945,
+      "files": {
+        "audio/narration.mp3": "e8062c756dc05e94",
+        "main.js": "59cfa38cd1961fb4",
+        "minis.js": "4bd2057c99d1f758",
+        "story.json": "6c657dc22c063059"
+      }
+    }
+  ]
+}

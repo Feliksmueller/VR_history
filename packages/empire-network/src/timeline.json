@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "about": "empire-network's chapters and timed changes, the story's timeline as data: the build pastes it as TIMELINE (tools/engine/SPEC.md, \"The timeline as data\"; tools/packages/AUTHORING.md, section 4). Times are story seconds from the story's start. One chapter a word: its set shown, then its nodes flown into the next word (<key>_mix ramped from 0, its own letters, to 1, its nodes on the next word's letters; seekable), and at the end of the flight its set hidden and the next word's shown, whose nodes sit exactly where the flight ended. start also holds the look every word takes (engine/e2_scene.js, LOOK_FROM): gr_node (node size, x0.25 to x4), gr_linkw (link thickness, 1 to 6 px), gr_links (link brightness, the links' opacity, x0.25 to x4); explore mode's sliders start from these. Edit it here, or retime a copy in the studio's lane view and bake it back (node tools/engine/bake.mjs empire-network).",
+  "chapters": [
+    { "key": "gr", "name": "Greek", "a": 0, "b": 15 },
+    { "key": "ar", "name": "Arabic", "a": 15, "b": 30 },
+    { "key": "sy", "name": "Syriac", "a": 30, "b": 45 },
+    { "key": "hy", "name": "Armenian", "a": 45, "b": 58 }
+  ],
+  "start": {
+    "gr_la": 0, "gr_lb": 1, "gr_mix": 0,
+    "ar_la": 0, "ar_lb": 1, "ar_mix": 0,
+    "sy_la": 0, "sy_lb": 1, "sy_mix": 0,
+    "hy_la": 0, "hy_lb": 0, "hy_mix": 0,
+    "gr_node": 0.5, "gr_linkw": 2, "gr_links": 4, "gr_names": 0
+  },
+  "narration": {
+    "about": "The narration's timing (tools/engine/SPEC.md, \"The narration as data\"): sync, [time in the recording, story time] pairs, by which the story is stretched to its voice, and ends, where each chapter's words end in the recording. Before a voice is made the story keeps its own clock: one pair at its start and one at its end, [[0, 0], [its end, its end]], and no ends; the last pair is the last chapter's end (the build checks it), so change it with the chapters.",
+    "sync": [
+      [0, 0],
+      [58, 58]
+    ],
+    "ends": {}
+  },
+  "ev": [
+    { "t": 0, "on": "camera", "what": "cam", "set": "gr", "view": "default", "spin": 0 },
+    { "t": 0.2, "on": "gr", "what": "show", "dur": 1.8 },
+    { "t": 0.6, "on": "panel", "what": "line", "line": "gr.title" },
+    { "t": 1.6, "on": "panel", "what": "line", "line": "gr.lede" },
+    { "t": 3, "on": "panel", "what": "line", "line": "gr.word" },
+    { "t": 4.5, "on": "panel", "what": "line", "line": "gr.nodes" },
+    { "t": 7, "on": "panel", "what": "line", "line": "gr.fly" },
+    { "t": 7, "on": "gr_mix", "what": "ramp", "dur": 8, "from": 0, "to": 1 },
+    { "t": 7, "on": "sound", "what": "cue", "name": "whoosh", "set": "gr", "at": "centre", "note": "the Greek word flies into the Arabic" },
+    { "t": 15, "on": "gr", "what": "hide", "dur": 0.6 },
+    { "t": 15, "on": "ar", "what": "show", "dur": 0.6 },
+    { "t": 15.6, "on": "panel", "what": "line", "line": "ar.word" },
+    { "t": 17, "on": "panel", "what": "line", "line": "ar.nodes" },
+    { "t": 22, "on": "panel", "what": "line", "line": "ar.fly" },
+    { "t": 22, "on": "ar_mix", "what": "ramp", "dur": 8, "from": 0, "to": 1 },
+    { "t": 22, "on": "sound", "what": "cue", "name": "whoosh", "set": "ar", "at": "centre", "note": "the Arabic word flies into the Syriac" },
+    { "t": 30, "on": "ar", "what": "hide", "dur": 0.6 },
+    { "t": 30, "on": "sy", "what": "show", "dur": 0.6 },
+    { "t": 30.6, "on": "panel", "what": "line", "line": "sy.word" },
+    { "t": 32, "on": "panel", "what": "line", "line": "sy.nodes" },
+    { "t": 37, "on": "panel", "what": "line", "line": "sy.fly" },
+    { "t": 37, "on": "sy_mix", "what": "ramp", "dur": 8, "from": 0, "to": 1 },
+    { "t": 37, "on": "sound", "what": "cue", "name": "whoosh", "set": "sy", "at": "centre", "note": "the Syriac word flies into the Armenian" },
+    { "t": 45, "on": "sy", "what": "hide", "dur": 0.6 },
+    { "t": 45, "on": "hy", "what": "show", "dur": 0.6 },
+    { "t": 45.6, "on": "panel", "what": "line", "line": "hy.word" },
+    { "t": 47, "on": "panel", "what": "line", "line": "hy.nodes" },
+    { "t": 51, "on": "panel", "what": "line", "line": "hy.end" },
+    { "t": 53, "on": "panel", "what": "line", "line": "hy.go" },
+    { "t": 58, "on": "camera", "what": "cam", "set": "hy", "view": "default", "spin": 0, "ease": "spin" }
+  ]
+}

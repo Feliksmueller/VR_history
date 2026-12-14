@@ -1,0 +1,428 @@
+{
+  "about": "The story's words, each by its key in each of its languages: the build pastes them as TEXT and the story reads them by T('<key>') (tools/engine/SPEC.md, \"Translations as data (T1)\"; tools/packages/AUTHORING.md, section 15). The first language is the one the story is written in. A language more: add its code to langs and its words to every key (the build refuses a key without it); a second language shows a switch on the panel, page and headset alike. ch.<key> is a chapter's name (in the first language the same as timeline.json's), tab.<key> a tab's, scene.<set> and scene.<set>.about a scene's name and words, lbl.* a label's words ({lbl.vienna} in a timeline label), x.* a control's; {0}, {1} ... are the numbers and names the story fills in.",
+  "langs": [
+    "en"
+  ],
+  "strings": {
+    "ch.title": {
+      "en": "The Earth"
+    },
+    "ch.roads": {
+      "en": "Roads"
+    },
+    "ch.net": {
+      "en": "Network"
+    },
+    "title.lede": {
+      "en": "The roads of the Roman world, laid on the land they crossed."
+    },
+    "title.earth": {
+      "en": "A globe without borders: only land, height and water, as the Romans would have met it."
+    },
+    "title.credits": {
+      "en": "Roads: Itiner-e (itiner-e.org), CC BY 4.0. Terrain: Natural Earth (public domain)."
+    },
+    "roads.title": {
+      "en": "Roads, rivers and sea lanes"
+    },
+    "roads.intro": {
+      "en": "{0} stretches of route, {1} km in all, from Britain to Egypt."
+    },
+    "roads.main": {
+      "en": "Main roads, {0} km"
+    },
+    "roads.sec": {
+      "en": "Secondary roads, {0} km"
+    },
+    "roads.river": {
+      "en": "Rivers, {0} km"
+    },
+    "roads.sea": {
+      "en": "Sea lanes, {0} km"
+    },
+    "net.title": {
+      "en": "A network"
+    },
+    "net.intro": {
+      "en": "Every stretch joins two places: {0} places, {1} links. {2} harbours join the sea lanes to the land."
+    },
+    "net.deg": {
+      "en": "Sized by degree: how many routes meet at a place (at most {0})."
+    },
+    "net.btw": {
+      "en": "Sized by betweenness: how many shortest journeys, in km, pass through a place."
+    },
+    "net.top": {
+      "en": "The busiest crossings: {0}."
+    },
+    "net.explore": {
+      "en": "Explore mode follows: each kind of route alone, the busiest roads raised into a ridge, and the shortest way between any two places."
+    },
+    "net.go": {
+      "en": "Explore"
+    },
+    "tab.scenes": {
+      "en": "Routes"
+    },
+    "scene.earth": {
+      "en": "Roman roads"
+    },
+    "scene.earth.about": {
+      "en": "The Roman roads on the Earth. Drag to turn it, scroll to come closer; pick a view."
+    },
+    "x.main": {
+      "en": "Main roads"
+    },
+    "x.sec": {
+      "en": "Secondary roads"
+    },
+    "x.river": {
+      "en": "Rivers"
+    },
+    "x.sea": {
+      "en": "Sea lanes"
+    },
+    "x.nodes": {
+      "en": "Junctions"
+    },
+    "x.nsize": {
+      "en": "Junction size"
+    },
+    "tab.places": {
+      "en": "Places"
+    },
+    "tab.lift": {
+      "en": "Centrality"
+    },
+    "tab.path": {
+      "en": "Path"
+    },
+    "h.kinds": {
+      "en": "Kinds of route"
+    },
+    "x.width": {
+      "en": "Road width"
+    },
+    "x.names": {
+      "en": "Names shown"
+    },
+    "x.names.off": {
+      "en": "none"
+    },
+    "x.only": {
+      "en": "Show one kind alone"
+    },
+    "o.all": {
+      "en": "All"
+    },
+    "o.main": {
+      "en": "Main"
+    },
+    "o.sec": {
+      "en": "Secondary"
+    },
+    "o.river": {
+      "en": "Rivers"
+    },
+    "o.sea": {
+      "en": "Sea lanes"
+    },
+    "x.jby": {
+      "en": "By"
+    },
+    "m.deg": {
+      "en": "Degree"
+    },
+    "m.btw": {
+      "en": "Betweenness"
+    },
+    "m.deg.road": {
+      "en": "Degree of its ends"
+    },
+    "pl.title": {
+      "en": "Places"
+    },
+    "pl.sub": {
+      "en": "Every junction of the network, sized and coloured by how many routes meet there (degree) or by how many shortest journeys pass through it (betweenness)."
+    },
+    "pl.top.btw": {
+      "en": "Most journeys pass through ({0})"
+    },
+    "pl.top.deg": {
+      "en": "Most routes meet at ({0})"
+    },
+    "net.all.short": {
+      "en": "all routes"
+    },
+    "net.roads.short": {
+      "en": "roads only"
+    },
+    "n.routes": {
+      "en": "degree {0}"
+    },
+    "n.unnamed": {
+      "en": "A junction"
+    },
+    "n.tip": {
+      "en": ", degree {0}, betweenness #{1}"
+    },
+    "l.title": {
+      "en": "Centrality"
+    },
+    "l.sub": {
+      "en": "Raise the roads by how much they are used: the busiest form a ridge across the empire. The measures are worked out in the network you choose."
+    },
+    "x.net": {
+      "en": "Network"
+    },
+    "net.all": {
+      "en": "All routes"
+    },
+    "net.roads": {
+      "en": "Main + secondary roads"
+    },
+    "l.net.all": {
+      "en": "Roads, rivers, sea lanes and harbours: {0} places joined in one piece."
+    },
+    "l.net.roads": {
+      "en": "Main and secondary roads alone: {0} places joined in one piece; islands and lands across the sea fall away."
+    },
+    "x.lift": {
+      "en": "Raise the roads"
+    },
+    "x.rby": {
+      "en": "Roads by"
+    },
+    "x.jlift": {
+      "en": "Junctions"
+    },
+    "j.ground": {
+      "en": "On the ground"
+    },
+    "j.roads": {
+      "en": "On the roads"
+    },
+    "x.height": {
+      "en": "Height at the highest"
+    },
+    "x.height.km": {
+      "en": "about {0} km"
+    },
+    "l.note.btw": {
+      "en": "A road’s betweenness: how many shortest journeys, in km, run along it."
+    },
+    "l.note.deg": {
+      "en": "A road’s degree: the mean degree of the two places it joins. Sea lanes join the great harbours, so they stand high."
+    },
+    "p.title": {
+      "en": "Shortest path"
+    },
+    "p.sub": {
+      "en": "Click two places on the globe, From then To, or type their names. The way is the shortest in km."
+    },
+    "p.sub.xr": {
+      "en": "Point at two places on the globe, From then To, or press an end and type its name."
+    },
+    "p.from": {
+      "en": "From"
+    },
+    "p.to": {
+      "en": "To"
+    },
+    "p.hint": {
+      "en": "(next)"
+    },
+    "p.search": {
+      "en": "Type a place’s name"
+    },
+    "p.go": {
+      "en": "Find the way"
+    },
+    "p.swap": {
+      "en": "Swap"
+    },
+    "p.clear": {
+      "en": "Clear"
+    },
+    "p.random": {
+      "en": "Any two"
+    },
+    "p.miss": {
+      "en": "No place called “{0}”."
+    },
+    "p.err.same": {
+      "en": "From and To are the same place."
+    },
+    "p.err.out": {
+      "en": "One end is not in this network: try All routes."
+    },
+    "p.err.none": {
+      "en": "No way joins these two in this network."
+    },
+    "p.choose": {
+      "en": "Choose where to start."
+    },
+    "p.choose.to": {
+      "en": "Now choose where to go."
+    },
+    "p.km": {
+      "en": "{0} km"
+    },
+    "p.sum": {
+      "en": "{0} stretches, through {1} places: {2}."
+    },
+    "p.share": {
+      "en": "{0} {1} km"
+    },
+    "p.leg.km": {
+      "en": "{0} km"
+    },
+    "p.more": {
+      "en": "{0} more legs"
+    },
+    "k.main": {
+      "en": "main road"
+    },
+    "k.sec": {
+      "en": "secondary road"
+    },
+    "k.river": {
+      "en": "river"
+    },
+    "k.sea": {
+      "en": "sea lane"
+    },
+    "k.harbour": {
+      "en": "harbour"
+    },
+    "kbd.from": {
+      "en": "Where does the journey start?"
+    },
+    "kbd.to": {
+      "en": "Where does it go?"
+    },
+    "lbl.from": {
+      "en": "start"
+    },
+    "lbl.to": {
+      "en": "end"
+    },
+    "x.look": {
+      "en": "Look"
+    },
+    "look.above": {
+      "en": "From above"
+    },
+    "look.tilt": {
+      "en": "Tilted"
+    },
+    "tab.fail": {
+      "en": "Failure"
+    },
+    "tab.attack": {
+      "en": "Attack"
+    },
+    "x.mark": {
+      "en": "Mark the busiest roads"
+    },
+    "f.title": {
+      "en": "Random failure"
+    },
+    "f.sub": {
+      "en": "Junctions fail by chance: a bridge washed away, a ford in flood, a town left empty. Take out more and watch the main and secondary roads fall apart."
+    },
+    "a.title": {
+      "en": "Targeted attack"
+    },
+    "a.sub": {
+      "en": "An enemy who knows the network strikes the most important junctions first, and picks again after each blow. Far fewer losses break the empire apart."
+    },
+    "x.ffail": {
+      "en": "Junctions failed"
+    },
+    "x.fatk": {
+      "en": "Junctions destroyed"
+    },
+    "x.atk": {
+      "en": "Strike first at"
+    },
+    "atk.deg": {
+      "en": "Most roads (degree)"
+    },
+    "atk.btw": {
+      "en": "Most journeys (betweenness)"
+    },
+    "r.play": {
+      "en": "Play"
+    },
+    "r.stop": {
+      "en": "Stop"
+    },
+    "r.reset": {
+      "en": "Back to whole"
+    },
+    "r.run": {
+      "en": "Another random run"
+    },
+    "r.giant": {
+      "en": "{0} still joined"
+    },
+    "r.giant.sub": {
+      "en": "of the {0} junctions are still in the largest piece of the network. {1} removed, {2} pieces in all."
+    },
+    "r.rome": {
+      "en": "Rome still reaches {0} of the network."
+    },
+    "r.rome.cut": {
+      "en": "Rome itself is cut out."
+    },
+    "r.rome.lost": {
+      "en": "Rome is no longer in the largest piece: it reaches only {0}."
+    },
+    "r.frags": {
+      "en": "The largest pieces cut off"
+    },
+    "r.frag": {
+      "en": "{0} places"
+    },
+    "r.frag.lbl": {
+      "en": " and {0} places"
+    },
+    "r.plot": {
+      "en": "Share still joined as junctions are removed"
+    },
+    "r.k.rnd": {
+      "en": "random (mean of {0} runs)"
+    },
+    "r.k.deg": {
+      "en": "by degree"
+    },
+    "r.k.btw": {
+      "en": "by betweenness"
+    },
+    "r.note.f": {
+      "en": "Over {0} random runs, half the network is cut off once {1} of the junctions fail, and nothing large is left at {2}."
+    },
+    "r.note.a.btw": {
+      "en": "Striking at betweenness halves the network after only {0} of the junctions: {1} times fewer than chance needs ({2})."
+    },
+    "r.note.a.deg": {
+      "en": "Striking at degree halves the network after {0} of the junctions, against {1} by chance. The busiest crossroads are not always the ones with most roads."
+    },
+    "r.legend": {
+      "en": "Red: the largest piece. Each other colour: a piece cut off. Grey: small scraps. Dark dots: junctions lost."
+    },
+    "mk.legend": {
+      "en": "Marked: the busier a road, the wider it is and the hotter its colour, from orange through gold to white for the busiest. Quiet roads fade back."
+    },
+    "title.legion": {
+      "en": "A legionary stands over the empire. Its power marched on roads."
+    },
+    "x.cities": {
+      "en": "The great cities"
+    },
+    "pl.cities": {
+      "en": "The great cities of the empire"
+    }
+  }
+}

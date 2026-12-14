@@ -1,0 +1,14 @@
+{
+  "version": "networks-v363",
+  "date": "2026-12-14",
+  "new": [
+    "This copy keeps the engine and five stories: Airports, Flock, Geometric networks, Empire network and Roman roads.",
+    "The studio, the example scenes, the relay and the developer pages are not part of it."
+  ],
+  "test": [
+    "Open the start page and each story's card, and each story's #hash link."
+  ],
+  "untested": [
+    "Everything in a headset (Quest or Windows VR): placement, controllers, sound, comfort."
+  ]
+}

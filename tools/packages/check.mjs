@@ -1,0 +1,544 @@
+// Checks a story package against the rules it keeps (tools/packages/SPEC.md, "The rules a package keeps"): story.json
+// field by field, main.js registering its own key, and the story rules of AGENTS.md that can be read off the code (sound
+// only through HOST.audio, HOST.makeRenderer, never navigating, HOST.go, never reading A or X, no eval but the engine's
+// own peek, nothing fetched from another origin, no draw hook moving the camera it is handed), and the sizes; and warns
+// (tools/packages/lint.mjs: never a failure) where the story's own code breaks a rule nothing else checks: dice or a clock
+// in a set's update, an allocation or a walk of every object each frame, a timer dispose() does not clear, the clock in
+// a panel signature's first part (tools/packages/AUTHORING.md, section 8), and a key of src/text.json the story names nowhere
+// (T1, 9 December 2026: tools/engine/text.mjs, unused; AUTHORING.md, section 15). With --load it also serves the app with this package
+// (an index of its own, so the folder may be anywhere and packages/index.json need not be current), opens it headless,
+// waits for it to load, plays a moment, opens explore mode and fails on any console error; it also paints the headset's
+// panel on the page as a headset does (XR.main, panelTick: once during the story and once on each explore tab, F1, 8
+// December 2026), failing on a throw there (a pane row without its drawing part threw only on a headset) and, for a story
+// the engine puts together (engine: 1), where there is no panel to paint (any other story: a warning).
+// A story with more than one language (T1): the page's switch and the headset's lang:<code> regions found, each other
+// language put on (setLang, not kept), its words changed and both panels painted in the story and in explore mode, then
+// the first put back.
+// usage (from the repository root): node tools/packages/check.mjs packages/<key> [--build] [--load] [--shots <dir>] [--phone]
+// One line per finding (FAIL or warn), then a summary; exits 1 on any failure. --load needs Playwright with Chromium,
+// as the smoke test does (PLAYWRIGHT_MODULE, or `playwright` from node_modules; the failure says how to get it). --shots
+// keeps the page's pictures and the headset panel's (<key>-<page>-panel-story.png, -panel-<tab>.png).
+// node tools/packages/check.mjs --link <address>: what the shell's link gate (HOST.link, v297) says of an address: ok, or why
+// it is refused (exits 1 then).
+// node tools/packages/check.mjs --engine: the same warnings for the engine's shared parts (tools/engine/e*.js part by part,
+// kit.js), which a story's own code does not hold (exits 0).
+import fs from 'fs';
+import http from 'http';
+import path from 'path';
+import vm from 'vm';
+import { execFileSync } from 'child_process';
+import { fileURLToPath } from 'url';
+import { strip, lint } from './lint.mjs';
+import { shellRelease } from '../lib/shell.mjs';
+// (the build's warnings on XDEF's controls, ctlWarnings: none where tools/engine/story.mjs cannot be read)
+const CTL_WARN = await import('../engine/story.mjs').then(m => m.ctlWarnings, () => null);
+// (T1) the story's words: the keys main.js names nowhere (tools/engine/text.mjs)
+const WORDS = await import('../engine/text.mjs').catch(() => null);
+
+const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, '..', '..');
+const ARGS = process.argv.slice(2), opt = n => { const i = ARGS.indexOf(n); return i >= 0 ? ARGS[i + 1] : null; };
+// The shell's link gate's address rule (v297): the lines between the link-rule marks are the same text as index.html's
+// HOST.link (the smoke block 'studio links' compares the two and tests both against one list). A story opens an address
+// only through HOST.link (window.open is refused below); an address written in a call of it is checked by this rule
+// instead of the other-origin rule.
+// link-rule:start (the same lines in index.html, HOST.link, and tools/packages/check.mjs; trimmed, the smoke compares them)
+const LINK_MAX = 2000;
+const linkSecret = n => {
+  const raw = String(n), w = raw.replace(/([a-z0-9])([A-Z])/g, '$1 $2').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (raw.toLowerCase().startsWith('x-amz-')) return true;
+  return w.some(x => /^(keys?|sigs?|auth|authori[sz]ation|bearer|pass|pwd|jwt|otp)\d*$/.test(x) || /(tokens?|secrets?|signatures?|passwds?|passwords?|apikeys?|accesskeys?|privatekeys?|secretkeys?|authkeys?|sessionkeys?|credentials?)\d*$/.test(x));
+};
+function linkWhy(to) {
+  const s = typeof to === 'string' ? to : '';
+  if (!s) return 'no address';
+  if (s.length > LINK_MAX) return 'longer than 2,000 characters';
+  if (/[\s\\\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u2064\u2066-\u2069\ufeff]/.test(s)) return 'a space or a control character in it';
+  if (!/^https:\/\/[^/?#]/i.test(s)) return 'not an https:// address';
+  let u;
+  try { u = new URL(s); } catch (e) { return 'not an address'; }
+  if (u.protocol !== 'https:' || !u.hostname) return 'not an https:// address';
+  if (u.username || u.password || /^https:\/\/[^/?#]*@/i.test(s)) return 'a name or password in it';
+  for (const part of [u.search.slice(1), u.hash.slice(1)]) {
+    for (const kv of part.split(/[&;]/)) {
+      let n = kv.split('=')[0];
+      try { n = decodeURIComponent(n.replace(/\+/g, ' ')); } catch (e) { /* as written */ }
+      if (n && linkSecret(n)) return 'a parameter named like a password, key or token';
+    }
+  }
+  return '';
+}
+// link-rule:end
+if (ARGS[0] === '--link') {
+  const why = linkWhy(ARGS[1] || '');
+  console.log(why ? 'refused: ' + why : 'ok');
+  process.exit(why ? 1 : 0);
+}
+// --engine: the story rules' warnings (tools/packages/lint.mjs) for the engine's shared parts, which no story's own code
+// holds: each part of tools/engine/e*.js by itself at its own lines (its name in the warning), then kit.js, a part's line
+// warned once rather than in every story that pastes it; dispose() and a timer's named callback are read in the engine's
+// files together (e7_app.js's storyReturn). Warnings only: exits 0
+if (ARGS[0] === '--engine') {
+  const dir = path.join(root, 'tools', 'engine'), files = fs.readdirSync(dir).filter(f => /^e\d.*\.js$/.test(f)).sort();
+  const texts = files.map(f => [f, fs.readFileSync(path.join(dir, f), 'utf8')]), whole = texts.map(t => t[1]).join('\n');
+  let n = 0;
+  for (const [f, t] of [...texts, ['kit.js', fs.readFileSync(path.join(dir, 'kit.js'), 'utf8')]]) {
+    const heads = [...t.matchAll(/^\/\/#part (\S+)\n/gm)], pieces = [];
+    if (!heads.length) pieces.push(['', t]);
+    heads.forEach((h, i) => {
+      const from = h.index + h[0].length, to = i + 1 < heads.length ? heads[i + 1].index : t.length;
+      pieces.push([h[1], '\n'.repeat(t.slice(0, from).split('\n').length - 1) + t.slice(from, to)]);
+    });
+    for (const [part, own] of pieces) for (const w of lint(own, whole)) { n++; console.log(`warn tools/engine/${f}:${w.line}${part ? ` (part ${part})` : ''}: ${w.kind}: ${w.msg}`); }
+  }
+  console.log(`tools/engine: ok${n ? `, ${n} warning${n > 1 ? 's' : ''}` : ''}`);
+  process.exit(0);
+}
+const dirArg =ARGS.find((a, i) => !a.startsWith('--') && !['--shots'].includes(ARGS[i - 1]));
+if (!dirArg) { console.log('usage: node tools/packages/check.mjs packages/<key> [--build] [--load] [--shots <dir>] [--phone]'); process.exit(1); }
+const base = path.resolve(dirArg), name = path.basename(base), rel = path.relative(process.cwd(), base), show = !rel ? '.' : rel.startsWith('..') ? base : rel;
+const MB = 1 << 20;
+let fails = 0, warns = 0;
+const fail = (where, m) => { fails++; console.log(`FAIL ${where}: ${m}`); };
+const warn = (where, m) => { warns++; console.log(`warn ${where}: ${m}`); };
+// the shell's release of the app this package is checked in and served with (HOST.shell.n): index.html's stamp, written by
+// tools/release.mjs (tools/lib/shell.mjs); null in a copy never stamped (id ''), which the shell holds no package's needs against
+const SHELL = shellRelease(root);
+if (!fs.existsSync(base) || !fs.statSync(base).isDirectory()) { console.log(`FAIL ${show}: no such folder`); process.exit(1); }
+
+// ---------------------------------------------------------------- story.json --
+// (the same fields and rules as tools/packages/scan.mjs)
+const ctx = { self: {} };
+vm.runInNewContext(fs.readFileSync(path.join(root, 'stories/list.js'), 'utf8'), ctx, { filename: 'stories/list.js' });
+const taken = new Set([...(ctx.self.STORY_LIST || []), ...(ctx.self.STORY_EXTRA || [])].map(m => m && m.key));
+const words = (/never a word the address already uses \(([^)]*)\)/.exec(fs.readFileSync(path.join(here, 'SPEC.md'), 'utf8')) || [])[1] || '';
+const reserved = new Set([...words.matchAll(/`([a-z0-9-]+)`/g)].map(m => m[1]));
+const KEY = /^[a-z][a-z0-9-]{1,30}$/, COL = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+const str = v => typeof v === 'string', may = f => v => v === undefined || f(v), full = v => str(v) && v.trim().length > 0 && v.length <= 600;
+const MINIFILE = /^[a-z0-9][a-z0-9_-]*\.js$/;
+const mini = v => str(v) && /^[a-z][a-z0-9-]*\.[a-z0-9-]+$/.test(v);   // (a miniature's name: checked below, "Miniatures")
+const FIELDS = {
+  key: str, api: v => Number.isInteger(v) && v >= 1, version: may(str), title: full, kick: full, col: v => str(v) && COL.test(v), desc: full,
+  len: may(str), page: may(full), brand: may(full), sub: may(str), aria: may(full), thing: may(full), loading: may(full),
+  authors: may(str), life: may(v => typeof v === 'boolean'), list: may(v => ['stories', 'experiments', 'hidden'].includes(v)), needs: may(v => Number.isInteger(v) && v >= 1),
+  minis: may(v => str(v) && MINIFILE.test(v)), icon: may(mini), intro: may(v => v === true),
+  order: may(v => Number.isInteger(v) && v >= 0),   // (its place on the Stories screen, a whole number: tools/packages/SPEC.md, "The order")
+  engine: may(v => Number.isInteger(v) && v >= 1),   // (v276: main.js is put together by the shell when it opens: SPEC.md, "engine")
+};
+const NEED = ['key', 'api', 'title', 'kick', 'col', 'desc'];
+const sjf = `${show}/story.json`;
+let sj = null;
+if (!KEY.test(name)) fail(show, 'the folder\'s name is not a key: a lower-case letter, then 1 to 30 lower-case letters, digits or -');
+if (taken.has(name)) fail(show, `${name} is a key of stories/list.js`);
+if (reserved.has(name)) fail(show, `${name} is a word the address uses`);
+try { sj = JSON.parse(fs.readFileSync(path.join(base, 'story.json'), 'utf8').replace(/^﻿/, '')); }
+catch (e) { fail(sjf, fs.existsSync(path.join(base, 'story.json')) ? 'not JSON: ' + e.message : 'missing'); }
+if (sj !== null && (typeof sj !== 'object' || Array.isArray(sj))) { fail(sjf, 'not an object'); sj = null; }
+if (sj) {
+  for (const k of NEED) if (sj[k] === undefined) fail(sjf, `lacks ${k}`);
+  for (const k of Object.keys(sj)) {
+    if (!FIELDS[k]) fail(sjf, `${k} is not a field`);
+    else if (k === 'icon' && !FIELDS.icon(sj.icon)) fail(sjf, `icon ${JSON.stringify(sj.icon).slice(0, 60)} is not a miniature's name (<key>.<set>; icon.png is its card's picture)`);
+    else if (sj[k] !== undefined && !FIELDS[k](sj[k])) fail(sjf, `${k} is wrong (${JSON.stringify(sj[k]).slice(0, 60)})`);
+  }
+  if (sj.key !== undefined && sj.key !== name) fail(sjf, `its key is ${JSON.stringify(sj.key)}, not the folder's name`);
+  // one of the app's own stories (an order) names the shell it needs: the shell refuses an unfit package only by it
+  if (sj.order !== undefined && sj.needs === undefined) fail(sjf, 'has an order but no needs (the shell release it needs, a whole number)');
+  if (sj.order !== undefined && sj.list === 'hidden') warn(sjf, 'a hidden story with an order: the scan leaves it out of the order');
+  if (Number.isInteger(sj.api) && sj.api > 1) warn(sjf, `api ${sj.api}: this app's Story API is 1, so it would refuse it`);
+  // (9 December 2026) and a needs above this app's shell: HOST.shell.n, index.html's stamp, never sw.js's VERSION (which can be
+  // ahead of it: tools/release.mjs moves the stamp only when a shell file changes); --load fails it at once ("load", below)
+  if (SHELL !== null && Number.isInteger(sj.needs) && sj.needs > SHELL) warn(sjf, `needs ${sj.needs}: this app's shell is release ${SHELL} (index.html's stamp, HOST.shell.n; sw.js's VERSION can be ahead of it), so it would refuse it`);
+  // (F5: tools/packages/new.mjs writes FILL IN in the fields it cannot know)
+  for (const k of Object.keys(sj)) if (typeof sj[k] === 'string' && /^FILL IN\b/.test(sj[k])) warn(sjf, `${k} still says ${JSON.stringify(sj[k]).slice(0, 70)}: write the story's own`);
+}
+
+// ------------------------------------------------------------------- files --
+// every file (dot-files left out), and the ones the app serves and loads (src/ and README.md at the top left out, as
+// the index does)
+const all = [];
+(function walk(rel) {
+  for (const e of fs.readdirSync(path.join(base, rel), { withFileTypes: true })) {
+    const r = rel ? rel + '/' + e.name : e.name;
+    if (e.name.startsWith('.') || e.isSymbolicLink()) continue;
+    if (e.isDirectory()) walk(r); else if (e.isFile()) all.push(r);
+  }
+})('');
+const served = all.filter(r => !r.startsWith('src/') && r !== 'README.md');
+let total = 0;
+for (const r of all) {
+  const n = fs.statSync(path.join(base, r)).size;
+  total += n;
+  if (n > 16 * MB) fail(`${show}/${r}`, `${(n / MB).toFixed(1)} MB: a file may be 16 MB at most`);
+}
+if (total > 64 * MB) fail(show, `${(total / MB).toFixed(1)} MB: a package may be 64 MB at most`);
+if (!all.includes('README.md')) warn(show, 'no README.md (who made it, what it shows, its data and the permission to show it)');
+for (const r of served) if (r.split('/').length > 5) warn(`${show}/${r}`, 'more than 4 folders deep: not listed in the index, not served');
+if (all.includes('icon.png')) {
+  const b = fs.readFileSync(path.join(base, 'icon.png')), w = b.length > 24 ? b.readUInt32BE(16) : 0, h = b.length > 24 ? b.readUInt32BE(20) : 0;
+  if (b.toString('latin1', 1, 4) !== 'PNG') fail(`${show}/icon.png`, 'not a PNG');
+  else if (w !== h || w > 512 || b.length > 200 * 1024) warn(`${show}/icon.png`, `${w} x ${h} px, ${Math.round(b.length / 1024)} KB: it should be square, at most 512 px and 200 KB`);
+}
+
+// -------------------------------------------------------------------- code --
+// strip (tools/packages/lint.mjs): the code without its comments (strings, template literals with their ${...} and
+// regular expressions kept; each comment's newlines kept, so line numbers stay), and every string's text with the line it
+// starts on. lint: the warnings for the story rules nothing else checks (below, "The story's own code")
+// what the code may not do (SPEC.md): [pattern, why]
+const RULES = [
+  [/\bnew\s+(?:window\.|self\.)?AudioContext\b|\bwebkitAudioContext\b/, 'creates an AudioContext: sound is the shell\'s (HOST.audio)'],
+  [/\bnew\s+THREE\.WebGLRenderer\b/, 'new THREE.WebGLRenderer: the renderer is made with HOST.makeRenderer'],
+  [/\blocation\.href\s*=(?!=)|\blocation\.(?:assign|replace)\s*\(|\bhistory\.pushState\s*\(/, 'navigates the page: a story never does (HOST.go to change story)'],
+  [/\bHOST\.start\s*\(/, 'HOST.start: from inside a story, HOST.go(key)'],
+  [/\bbuttons\s*\[\s*4\s*\]/, 'reads buttons[4] (A or X): the spaceship\'s boost'],
+  [/\beval\s*\(|\bnew\s+Function\s*\(/, 'eval or new Function outside the engine\'s own peek'],
+  // (v297) an address opens only through the shell's gate, HOST.link: https only, no secrets in it, nothing on the bench, a
+  // headset's session ended and its place kept. A lint, not a guarantee: it finds window.open( and window['open']( (and
+  // self, globalThis, top, parent), not an alias of window, a bare open( or a link clicked by script
+  [/\b(?:window|self|globalThis|top|parent)\s*(?:\.\s*open|\[\s*['"`]open['"`]\s*\])\s*\(/, 'window.open: a story opens an address only through the shell\'s HOST.link(address)'],
+  // (v268) HOST.loading.wrap takes a frame loop marked .shell = true as the shell's own (home.js): no chime, no fade, the
+  // story never counted as built. Only the shell's home.js marks one so
+  [/\.shell\s*=(?!=)\s*true\b|\[\s*['"]shell['"]\s*\]\s*=(?!=)\s*true\b/, 'sets .shell = true: only the shell\'s own Stories screen (home.js) marks its frame loop so (HOST.loading.wrap would take the story\'s loop for the shell\'s)'],
+  // (v289) a canvas's size set by setAttribute resets its 2D context's font unseen: the shared text memo (the vfont part's
+  // fontTag) hears a size set through the width and height properties only, and would skip a font it believes is set
+  [/\.setAttribute\s*\(\s*['"`](?:width|height)['"`]/, 'setAttribute(\'width\' or \'height\'): set a canvas\'s size with its width and height properties, which the panels\' text memo hears (setAttribute resets the context\'s font unseen); another element: setAttributeNS(null, ...)'],
+];
+// a draw hook (onBeforeRender, onAfterRender) never moves the camera it is handed (v228): in a headset that is one of
+// three.js's eye cameras, and a recomposing call there (getWorldDirection ... updateWorldMatrix) put that eye at the
+// space's origin (the exposome, v212 to v225). Read camera.matrixWorld instead. Only what can be read off the code: the
+// hook's own body (an arrow, a function, or a function of this file named there) and, one call deep, a function of this
+// file it hands the camera to; the shell's lock (index.html, makeRenderer) holds whatever this misses
+const MOVES = 'getWorld(?:Direction|Position|Quaternion|Scale)|lookAt|updateMatrix(?:World)?|updateWorldMatrix|applyMatrix4|applyQuaternion|rotate(?:X|Y|Z|OnAxis|OnWorldAxis)|translate(?:X|Y|Z|OnAxis)|setRotationFrom\\w+';
+function fnAt(code, i) {   // the function that starts at i: its parameters and its body, or null
+  const m = /^\s*(?:async\s+)?(?:function\b\s*\w*\s*)?\(([^()]*)\)\s*(=>)?\s*/.exec(code.slice(i, i + 400));
+  if (!m) return null;
+  const params = m[1].split(',').map(p => p.replace(/=.*$/s, '').trim());
+  let j = i + m[0].length, end;
+  if (code[j] === '{') { let d = 0; for (end = j; end < code.length; end++) { if (code[end] === '{') d++; else if (code[end] === '}' && !--d) break; } }
+  else if (m[2]) { let d = 0; for (end = j; end < code.length; end++) { const c = code[end]; if ('([{'.includes(c)) d++; else if (')]}'.includes(c)) { if (!d) break; d--; } else if (!d && (c === ';' || c === '\n')) break; } }
+  else return null;
+  return { params, body: code.slice(j, end + 1) };
+}
+function fnNamed(code, n) {   // a function of this file by its name
+  const m = new RegExp(`(?:\\bfunction\\s+${n}\\s*(?=\\()|\\b(?:const|let|var)\\s+${n}\\s*=\\s*(?=(?:async\\s+)?(?:function\\b|\\()))`).exec(code);
+  return m ? fnAt(code, m.index + m[0].length - (m[0].endsWith('(') ? 1 : 0)) : null;
+}
+function hookMoves(code) {   // [index, what] for each draw hook that moves its camera
+  const out = [];
+  for (const h of code.matchAll(/\.on(?:Before|After)Render\s*=(?!=)\s*/g)) {
+    const at = h.index + h[0].length, ref = /^([A-Za-z_$][\w$]*)\s*(?:[;,)\n]|$)/.exec(code.slice(at, at + 80));
+    const f = ref ? fnNamed(code, ref[1]) : fnAt(code, at), cam = f && f.params[2];
+    if (!cam || !/^[A-Za-z_$][\w$]*$/.test(cam)) continue;
+    const bad = new RegExp(`\\b${cam.replace('$', '\\$')}\\s*\\.\\s*(${MOVES})\\s*\\(`), hit = bad.exec(f.body);
+    if (hit) { out.push([h.index, `${cam}.${hit[1]}`]); continue; }
+    for (const c of f.body.matchAll(/(?<![.\w$])([A-Za-z_$][\w$]*)\s*\(([^()]*)\)/g)) {   // one call deep: a function of this file given the camera
+      const k = c[2].split(',').map(a => a.trim()).indexOf(cam), g = k >= 0 && fnNamed(code, c[1]), p = g && g.params[k];
+      const hit2 = p && /^[A-Za-z_$][\w$]*$/.test(p) && new RegExp(`\\b${p.replace('$', '\\$')}\\s*\\.\\s*(${MOVES})\\s*\\(`).exec(g.body);
+      if (hit2) { out.push([h.index, `${c[1]}(): ${p}.${hit2[1]}`]); break; }
+    }
+  }
+  return out;
+}
+const PEEK = /peek:\s*src\s*=>\s*eval\(src\)/g;
+const W3 = /^https?:\/\/www\.w3\.org$/i;   // (XML namespaces, never fetched)
+// (v276: a package whose story.json says engine has its main.js put together first, by the shell's own assemble with the
+// app's parts, tools/engine/late.mjs and pack.mjs: the rules read the program that runs, and a part it names must exist)
+const late = sj && Number.isInteger(sj.engine) && sj.engine >= 1 ? await (async () => {
+  const { assemble } = await import(new URL('../engine/late.mjs', import.meta.url).href), { packed } = await import(new URL('../engine/pack.mjs', import.meta.url).href);
+  const P = packed();
+  return t => assemble(t, P.parts, P.kit);
+})() : null;
+let SRC = null;   // (the sources' lines, for where a warning's line of main.js comes from: srcOf below)
+for (const r of served.filter(r => /\.m?js$/i.test(r))) {
+  const where = `${show}/${r}`, raw = fs.readFileSync(path.join(base, r), 'utf8').replace(/^﻿/, '');
+  let src = raw;
+  if (late && r === 'main.js') try { src = late(raw); } catch (e) { fail(where, `could not be put together (story.json's engine): ${e.message}`); }
+  const { code, strs } = strip(src);
+  const lines = code.replace(PEEK, m => ' '.repeat(m.length)).split('\n');
+  lines.forEach((l, i) => { for (const [re, why] of RULES) if (re.test(l)) fail(`${where}:${i + 1}`, why); });
+  for (const [at, what] of hookMoves(code)) fail(`${where}:${code.slice(0, at).split('\n').length}`, `a draw hook moves the camera it is handed (${what}): in a headset that is an eye, and the scene would stick to the head; read camera.matrixWorld`);
+  // (v297: an address written in a call of HOST.link is a link, not a load: the link rule checks it)
+  const linked = new Set([...src.matchAll(/\bHOST\.link\s*\(\s*(['"`])([^'"`\n]*)\1/g)].map(m => m[2]));
+  for (const [s, ln] of strs) {
+    if (linked.has(s)) { const why = linkWhy(s); if (why) fail(`${where}:${ln}`, `HOST.link with an address the shell's gate refuses: ${why}`); continue; }
+    const m = /\b(?:https?|wss?):\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+/i.exec(s) || /^\/\/[a-z0-9-]+(?:\.[a-z0-9-]+)+/i.exec(s);
+    if (m && !W3.test(m[0])) fail(`${where}:${ln}`, `an address on another origin (${m[0]}): a package loads only its own files (HOST.pkgUrl)`);
+  }
+  if (r === 'main.js') {
+    const regs = [...code.matchAll(/\bHOST\.register\s*\(\s*(['"])([^'"]*)\1/g)].map(m => m[2]);
+    if (!regs.length) fail(where, `does not call HOST.register('${name}', ...)`);
+    for (const k of regs) if (k !== name) fail(where, `registers ${JSON.stringify(k)}, not its own key ${name}`);
+    if (src.length > 4 * MB) warn(where, `${(src.length / MB).toFixed(1)} MB: over 4 MB loads slowly in a headset`);
+    storyCode(where, raw, src);
+  }
+}
+// ------------------------------------------------------ the story's own code --
+// (tools/packages/lint.mjs) warnings, never failures, for the story rules nothing else checks but the story's own code can
+// show: dice or a clock in a set's update, an allocation or a walk of every object in per-frame code, a timer dispose()
+// does not clear, the clock in a panel signature's first part. The own code: main.js as the build writes it for a story
+// put together when it opens (story.json's engine; the shared parts are the engine's); a main.js built whole (without
+// engine) holds the parts too, so it is left alone. Each warning names its line in main.js and, where the line is found
+// once, in the sources (src/, or a set another story's src/sets holds); a // check: allow <kind> comment keeps a
+// deliberate one (lint.mjs says where)
+function storyCode(where, raw, whole) {
+  if (!late && /^function makeKit\s*\(/m.test(raw)) { console.log(`note ${where}: built whole (no engine in story.json), so the story rules' warnings, which read a story's own code, are not given`); return; }
+  for (const f of lint(raw, whole, { key: name })) warn(`${where}:${f.line}${srcOf(raw, f.line)}`, `${f.kind}: ${f.msg}`);
+  // (F8: the warnings the build gives on XDEF's controls, here too, where an author reads the story's findings: a switch
+  // named as a device's setting, a field driving a set that is no scene of explore mode; tools/engine/story.mjs)
+  for (const w of CTL_WARN ? CTL_WARN(raw) : []) warn(where, w);
+  // (T1: words of src/text.json, pasted as TEXT, that main.js names nowhere: neither quoted whole, nor {key} in a label,
+  // nor under a prefix T is given with a value, nor a chapter's, tab's or scene's name the shared parts look up; a warning,
+  // since words looked up another way are named too: tools/engine/SPEC.md, "Translations as data (T1)")
+  const words = WORDS && WORDS.extract(raw), un = words ? WORDS.unused(words, raw) : [];
+  if (un.length) warn(where, `src/text.json has words the story names nowhere: ${un.slice(0, 12).join(', ')}${un.length > 12 ? ` and ${un.length - 12} more` : ''} (take them out, or name them: T('<key>'))`);
+}
+// where a line of main.js comes from: ' (src/sets/ring.js:41)', or '' when its text is not found exactly once
+function srcOf(raw, ln) {
+  const t = (raw.split('\n')[ln - 1] || '').trim();
+  if (t.length < 12) return '';
+  if (!SRC) {
+    SRC = [];
+    const add = (file, show) => { try { SRC.push([show, fs.readFileSync(file, 'utf8').split('\n')]); } catch (e) { /* unreadable: left out */ } };
+    for (const r of all.filter(r => /^src\/.*\.js$/.test(r))) add(path.join(base, r), r);
+    // (a set another story's build takes: packages/<owner>/src/sets/<set>.js)
+    const pk = path.join(root, 'packages');
+    if (path.resolve(base, '..') === pk) for (const k of fs.readdirSync(pk)) if (k !== name && fs.existsSync(path.join(pk, k, 'src', 'sets'))) for (const f of fs.readdirSync(path.join(pk, k, 'src', 'sets'))) if (/\.js$/.test(f)) add(path.join(pk, k, 'src', 'sets', f), `packages/${k}/src/sets/${f}`);
+  }
+  const hits = [];
+  for (const [show, lines] of SRC) lines.forEach((l, i) => { if (l.trim() === t) hits.push(`${show}:${i + 1}`); });
+  // (the story's own copy first: a set pasted from another story is found in both)
+  const own = hits.filter(h => h.startsWith('src/'));
+  return own.length === 1 ? ` (${own[0]})` : !own.length && hits.length === 1 ? ` (${hits[0]})` : '';
+}
+if (!all.includes('main.js')) fail(show, 'no main.js');
+// a package built from src/ (the template's build.mjs): is main.js current? Only with --build: that runs the author's own
+// build script, so not before someone has read it (a pull request's code is not run by a check of it); --load runs the
+// package in a page, the same caveat
+if (ARGS.includes('--build') && fs.existsSync(path.join(base, 'src', 'build.mjs')) && all.includes('main.js')) {
+  try { execFileSync(process.execPath, [path.join(base, 'src', 'build.mjs'), '--check', '--root', root], { stdio: 'pipe' }); }
+  catch (e) { warn(`${show}/main.js`, `not what src/build.mjs makes: build it again (${String(e.stdout || e.message).trim().split('\n').pop()})`); }
+}
+
+// a built story's replacements of the shared headset and panel parts (tools/engine/hooks.mjs): a note, never a failure
+if (path.resolve(base, '..') === path.join(root, 'packages') && fs.existsSync(path.join(base, 'src', 'engine'))) {
+  try {
+    const H = await import('../engine/hooks.mjs'), { rows } = H.table(root, [name]);
+    for (const r of rows) if (r.hook.length || r.todo.length || r.own.length || r.new.length)
+      console.log(`note ${show}/src/engine/${r.area}.js replaces shared parts: hook ${r.hook.join(' ') || '-'}; todo ${r.todo.join(' ') || '-'}; own ${r.own.join(' ') || '-'}; NEW ${r.new.join(' ') || '-'}`);
+  } catch (e) { console.log(`note ${show}: tools/engine/hooks.mjs could not list its replacements (${e.message})`); }
+}
+
+// -------------------------------------------------------------- miniatures --
+// (SPEC.md, "Miniatures") story.json's minis names a file of the package, each miniature in it named <key>.<set>; icon
+// one of them, or another's (warned: it shows only where that package or the shell has it). Building them (each under
+// 1,200 triangles, its tris exact, three.js in a sandbox) runs the package's code: only with --build or --load
+const minisText = sj && typeof sj.minis === 'string' && MINIFILE.test(sj.minis) && all.includes(sj.minis) ? fs.readFileSync(path.join(base, sj.minis), 'utf8') : '';
+if (sj && sj.minis !== undefined && !minisText) fail(sjf, `minis names ${JSON.stringify(sj.minis)}, which is not a .js file of the package (node tools/lowpoly/build.mjs builds it from src/minis.js)`);
+if (all.includes('src/minis.js') && sj && sj.minis === undefined) fail(sjf, 'it has src/minis.js but names no minis file (minis: "minis.js")');
+const named = [...minisText.matchAll(/(?:^|[^.\w])(?:add|def)\('([^'.]+\.[^']+)'/gm)].map(m => m[1]);   // (add: kit a, def: kit b)
+for (const k of named) if (!k.startsWith(name + '.')) fail(`${show}/${sj.minis}`, `the miniature ${k} is not named ${name}.<set>`);
+if (sj && typeof sj.icon === 'string' && mini(sj.icon)) {
+  const other = sj.icon.split('.')[0];
+  if (other === name && minisText && !named.includes(sj.icon) && !minisText.includes(`LOWPOLY_MODELS[${JSON.stringify(sj.icon)}]`)) fail(sjf, `icon ${sj.icon} is not one of its miniatures (${named.join(', ') || 'none'})`);
+  else if (other === name && !minisText) fail(sjf, `icon ${sj.icon} is its own, but it names no minis file`);
+  else if (other !== name) warn(sjf, `icon ${sj.icon} is ${other}'s: its stations show it where ${other === 'studio' || other === 'all' ? 'the shell has it' : `${other} is listed (else the plain shape)`}`);
+}
+if (minisText && (ARGS.includes('--build') || ARGS.includes('--load'))) {
+  const L = await import('../lowpoly/minis.mjs');
+  let M = null, got = {};
+  try { M = L.list(minisText, sj.minis); got = L.measure(minisText, sj.minis); } catch (e) { fail(`${show}/${sj.minis}`, `does not run: ${e.message}`); }
+  if (M) {
+    for (const p of L.problems(M, name + '.')) fail(`${show}/${sj.minis}`, p);
+    for (const k of Object.keys(M)) {
+      if (typeof got[k] === 'string') fail(`${show}/${sj.minis}`, `${k} does not build: ${got[k]}`);
+      else if (got[k] !== M[k].tris) fail(`${show}/${sj.minis}`, `${k} lists ${M[k].tris} triangles but has ${got[k]}`);
+    }
+    if (typeof sj.icon === 'string' && sj.icon.startsWith(name + '.') && !M[sj.icon]) fail(sjf, `icon ${sj.icon} is not registered by ${sj.minis}`);
+  }
+  if (all.includes('src/minis.js') && path.resolve(base, '..') === path.join(root, 'packages')) {
+    try { execFileSync(process.execPath, [path.join(root, 'tools/lowpoly/build.mjs'), '--check', '--only', name], { stdio: 'pipe' }); }
+    catch (e) { fail(`${show}/${sj.minis}`, `not what src/minis.js makes: node tools/lowpoly/build.mjs (${String(e.stdout || e.message).trim().split('\n').pop()})`); }
+  }
+}
+
+// -------------------------------------------------------------------- load --
+// (9 December 2026) a needs above the shell of the app it is served with: the page refuses the story as needing a newer app
+// (a console warning, no error), and load()'s wait ran out after 180 s with no reason given. The shell's release is
+// index.html's stamp (HOST.shell.n, version.json's shell.n), which tools/release.mjs moves only when a shell file changes, so
+// sw.js's VERSION can be ahead of it (v344 kept shell 343): said at once, here, before load() opens anything
+if (ARGS.includes('--load') && !fails && SHELL !== null && sj && Number.isInteger(sj.needs) && sj.needs > SHELL)
+  fail(`${show} (loaded)`, `story.json's needs is ${sj.needs}, but the app it is served with runs shell ${SHELL} (index.html's stamp, HOST.shell.n; sw.js's VERSION can be ahead of it): the page refuses the story as needing a newer app. State the lowest needs the build prints, or load it with an app whose shell is ${sj.needs} or later`);
+if (ARGS.includes('--load') && !fails) await load();
+console.log(`${show}: ${fails ? `${fails} failure${fails > 1 ? 's' : ''}` : 'ok'}${warns ? `, ${warns} warning${warns > 1 ? 's' : ''}` : ''}`);
+process.exit(fails ? 1 : 0);
+
+// (F1, 8 December 2026) what to do when Playwright is not found or has no Chromium, said with the failure: a new git
+// worktree has no node_modules of its own (AUTHORING.md, section 10); where a global copy sits beside this Node, its paths
+function playwrightFix(msg) {
+  if (/Executable doesn't exist|browserType\.launch|playwright install/i.test(msg)) return '. Chromium is missing: run npx playwright install chromium (tools/packages/AUTHORING.md, section 10)';
+  if (!/Cannot find (package|module)/i.test(msg)) return '';
+  const glob = path.join(path.dirname(process.execPath), '..', 'lib', 'node_modules'), has = fs.existsSync(path.join(glob, 'playwright', 'package.json'));
+  if (process.env.PLAYWRIGHT_MODULE) return `. PLAYWRIGHT_MODULE names ${process.env.PLAYWRIGHT_MODULE}, which Node cannot load: give a copy's index.mjs${has ? ` (here: ${path.join(glob, 'playwright', 'index.mjs')})` : ''}, or leave it unset to take playwright from the checkout's node_modules (tools/packages/AUTHORING.md, section 10)`;
+  return `. Node finds no playwright from ${root} (a new git worktree has no node_modules of its own): ${has
+    ? `link the global one into the checkout, ln -s ${glob} ${path.join(root, 'node_modules')} (git ignores it), or run with PLAYWRIGHT_MODULE=${path.join(glob, 'playwright', 'index.mjs')}`
+    : 'install it there, npm i --no-save playwright && npx playwright install chromium, or set PLAYWRIGHT_MODULE to a copy\'s index.mjs'} (tools/packages/AUTHORING.md, section 10)`;
+}
+async function load() {
+  // the index of this package alone, fingerprinted as tools/packages/scan.mjs does
+  function fingerprint(s) {
+    let a = 0xdeadbeef, b = 0x41c6ce57;
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); }
+    a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+    b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+    return (b >>> 0).toString(16).padStart(8, '0') + (a >>> 0).toString(16).padStart(8, '0');
+  }
+  const TEXT = /\.(js|mjs|json|md|txt|css|html|svg|csv|tsv|xml|gltf|obj|mtl|glsl|vert|frag|ya?ml)$/i;
+  const files = {};
+  for (const r of served.filter(r => r.split('/').length <= 5).sort()) { const b = fs.readFileSync(path.join(base, r)); files[r] = fingerprint(TEXT.test(r) ? b.toString('utf8').replace(/^﻿/, '') : b.toString('latin1')); }
+  const fp = fingerprint(Object.entries(files).map(([p, v]) => p + ' ' + v).join('\n'));
+  const index = JSON.stringify({ api: 1, packages: [{ ...sj, fp, files }] });
+  const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.json': 'application/json', '.css': 'text/css',
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.wasm': 'application/wasm',
+    '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream', '.ktx2': 'image/ktx2' };
+  const server = await new Promise(res => {
+    const s = http.createServer((q, r) => {
+      const u = decodeURIComponent(q.url.split('?')[0]);
+      if (u === '/packages/index.json') { r.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); r.end(index); return; }
+      const pre = `/packages/${name}/`, dir = u.startsWith(pre) ? base : root;
+      const p = path.join(dir, (u.startsWith(pre) ? u.slice(pre.length) : u).replace(/\/$/, '/index.html'));
+      if (!p.startsWith(dir) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); r.end(); return; }
+      r.writeHead(200, { 'Content-Type': TYPES[path.extname(p)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+      fs.createReadStream(p).pipe(r);
+    }).listen(0, '127.0.0.1', () => res(s));
+  });
+  const url = `http://127.0.0.1:${server.address().port}/`, SHOTS = opt('--shots'), where = `${show} (loaded)`;
+  let browser;
+  try {
+    const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
+    browser = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  } catch (e) { fail(where, `could not start Chromium through Playwright: ${e.message.split('\n')[0]}${playwrightFix(e.message)}`); server.close(); return; }
+  const views = [['desktop', { viewport: { width: 960, height: 600 } }]];
+  if (ARGS.includes('--phone')) views.push(['phone', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]);
+  const settle = ms => new Promise(r => setTimeout(r, ms));
+  if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
+  // (F1, 8 December 2026) the headset's main panel (XR.main) painted whole on the page as a headset paints it (panelTick
+  // forced: AUTHORING.md, section 10), and its foot (XR.foot, explore mode's bar): a pane row whose drawing part is
+  // missing threw only there, on a headset (the trial's slider, numRow). A throw fails the check; --shots keeps the main
+  // panel's picture (1,024 x 1,200). No panel to paint (no XR.main or no panelTick) is said once a page: a failure for a
+  // story the engine puts together (engine: 1), which always has one, so a slip there never passes unpainted as the
+  // trial's slider did (the review of F1); a warning for any other
+  const none = new Set();
+  const panel = async (p, at, what, file) => {
+    let r;
+    try {
+      r = await p.evaluate(shot => HOST.cur.peek(`(() => { if (typeof XR !== 'object' || !XR || !XR.main || typeof panelTick !== 'function') return null;
+        XR.stories = false; if (XR.kbd) XR.kbd.open = false;
+        const now = performance.now(); panelTick(XR.main, now, true); if (XR.foot) panelTick(XR.foot, now, true);
+        return ${shot} ? XR.main.cv.toDataURL() : ''; })()`), !!SHOTS);
+    } catch (e) { fail(at, `the headset's panel throws when painted (${what}): ${e.message.split('\n')[0].replace(/^page\.evaluate: /, '')}`); return; }
+    if (r === null) {
+      if (!none.has(at)) { none.add(at); (sj.engine ? fail : warn)(at, `no headset panel to paint (XR.main or panelTick missing): the headset's panel went unchecked${sj.engine ? ' (a story the engine puts together always has one)' : ''}`); }
+      return;
+    }
+    if (SHOTS && r) fs.writeFileSync(path.join(SHOTS, file), Buffer.from(r.split(',')[1], 'base64'));
+    return true;
+  };
+  for (const [vn, vo] of views) {
+    const c = await browser.newContext({ ...vo, serviceWorkers: 'block' });
+    // (as every test page: no automatic welcome or All stories in a room)
+    await c.addInitScript(() => { try { localStorage.setItem('collabAutoWelcome', 'off'); localStorage.setItem('collabMenus', 'full'); localStorage.setItem('collabAutoAll', 'off'); localStorage.setItem('collabAskDefault', 'walk'); localStorage.setItem('tutorialHold', 'off'); localStorage.setItem('runAuto', 'off'); } catch (e) { /* blocked */ } });
+    const p = await c.newPage(), errs = [];
+    p.on('pageerror', e => errs.push((e.stack || e.message).split('\n').slice(0, 2).join(' ')));
+    // (a missing file shows as a response: one of the package's own fails it; the shell's own asks a plain server cannot
+    // answer, such as a relay's api/ping, do not)
+    p.on('console', m => { if (m.type() === 'error' && !/^Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 300)); });
+    p.on('response', r => { const u = r.url().replace(url, ''); if (r.status() >= 400 && u.startsWith(`packages/${name}/`)) errs.push(`${r.status()} for ${u}`); });
+    const at = `${where} ${vn}`;
+    try {
+      // (a hidden package, opened only by its address: asked for once on a page with no story; if the shell refuses to start
+      // it, as it refused the landing from v270 until that package went in v292, it is a note, not a failure, and the checks
+      // above still hold for it. No package is hidden since v292: kept for a future one)
+      if (sj.list === 'hidden') {
+        await p.goto(`${url}index.html?nosw`);
+        await p.waitForFunction(k => typeof HOST === 'object' && HOST.packages && HOST.packages.get(k) && !HOST.busy, name, { timeout: 60000 });
+        const r = await p.evaluate(async k => { await HOST.start(k); return { cur: HOST.curKey || null, busy: !!HOST.busy }; }, name);
+        if (r.cur !== name && !r.busy) {
+          console.log(`note ${at}: hidden, and the shell refuses to start it (HOST.start, the story on show ${r.cur || 'none'}): not loaded, played or explored`);
+          for (const e of [...new Set(errs)]) fail(at, 'console: ' + e);
+          await c.close();
+          continue;
+        }
+      } else await p.goto(`${url}index.html?nosw#${name}&t=0`);
+      // (loaded, or refused by the shell, which then never starts it: said, not waited out)
+      const got = await p.waitForFunction(k => {
+        if (typeof HOST !== 'object') return false;
+        if (HOST.curKey === k && HOST.cur && HOST.cur.peek('LOAD.done')) return 'loaded';
+        const m = HOST.packages && HOST.packages.get(k);
+        return m && m.refused ? 'refused' : false;
+      }, name, { timeout: 180000 });
+      if (await got.jsonValue() === 'refused') throw new Error(`the shell refuses the story (its card says it needs a newer version of the app: story.json's api, needs or engine is beyond this app's)`);
+      const T = await p.evaluate(() => HOST.cur.peek('T_END'));
+      // a moment of the story, playing
+      await p.evaluate(() => HOST.cur.peek('APP.t = 0.5; APP.playing = true'));
+      await settle(3000);
+      const t1 = await p.evaluate(() => HOST.cur.peek('APP.t'));
+      if (!(t1 > 0.6)) fail(at, `the story does not play (its clock at ${t1} after 3 s)`);
+      await p.evaluate(f => HOST.cur.peek(`APP.playing = false; APP.t = ${f}`), T * 0.5);
+      await settle(1500);
+      if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}-${vn}-story.png`) });
+      let painted = await panel(p, at, 'the story half way', `${name}-${vn}-panel-story.png`) ? 1 : 0;
+      // explore mode, and its shared state given back unchanged (apply(state()) is state())
+      await p.evaluate(() => HOST.cur.peek('APP.enterExplore()'));
+      await settle(2500);
+      if (await p.evaluate(() => HOST.cur.peek('APP.mode')) !== 'explore') fail(at, 'explore mode does not open');
+      const same = await p.evaluate(() => { const c = HOST.cur.collab, a = JSON.stringify(c.state()); c.apply(JSON.parse(a)); return a === JSON.stringify(c.state()) ? '' : a; });
+      if (same) fail(at, `collab.apply(collab.state()) changes the state (${same.slice(0, 120)})`);
+      if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}-${vn}-explore.png`) });
+      // the headset's panel on every explore tab (TABS; each picked as a hand picks it, pickTab, then the first again)
+      const tabs = await p.evaluate(() => HOST.cur.peek("typeof TABS !== 'undefined' && Array.isArray(TABS) ? TABS.map(t => (Array.isArray(t) ? t[0] : t && (t.key || t.id))).filter(k => typeof k === 'string') : []"));
+      const tab0 = await p.evaluate(() => HOST.cur.peek("typeof X === 'object' && X && typeof X.tab === 'string' ? X.tab : null"));
+      const pick = k => p.evaluate(t => HOST.cur.peek(`typeof pickTab === 'function' ? pickTab(${JSON.stringify(t)}) : (X.tab = ${JSON.stringify(t)})`), k);
+      for (const tab of tabs) {
+        try { await pick(tab); } catch (e) { fail(at, `explore's tab ${tab} does not open: ${e.message.split('\n')[0].replace(/^page\.evaluate: /, '')}`); continue; }
+        await settle(400);
+        if (await panel(p, at, `explore's tab ${tab}`, `${name}-${vn}-panel-${tab.replace(/[^\w-]/g, '_')}.png`)) painted++;
+      }
+      if (tab0 && tabs.length) { await pick(tab0).catch(() => {}); await settle(300); }
+      // and back to the story's start
+      await p.evaluate(() => HOST.cur.peek('APP.enterStory(0)'));
+      await settle(800);
+      // (T1) a story in more than one language (LANGS, its src/text.json): the switch on the page's story panel (a button a
+      // language), on the headset's main panel under the story (a region lang:<language>) and in explore mode's panes (the
+      // langRows chips, where the story puts them); each language put on as a press of the switch does (setLang, not kept:
+      // the device's choice is left alone), the panels painted in it, the story panel's words changed, and the first again
+      const langs = await p.evaluate(() => HOST.cur.peek("typeof LANGS !== 'undefined' && Array.isArray(LANGS) ? LANGS.slice() : []"));
+      let langNote = '';
+      if (langs.length > 1) {
+        const seen = await p.evaluate(() => HOST.cur.peek(`(() => { const XRp = XR.main; XR.stories = false; panelTick(XRp, performance.now(), true);
+          return { page: Array.from(document.querySelectorAll('#story [data-lang] button[data-lang]')).map(b => b.dataset.lang), xr: XRp.regions.filter(r => /^lang:/.test(r.id)).map(r => r.id.slice(5)), lang: LANG }; })()`));
+        if (seen.page.join() !== langs.join()) fail(at, `the language switch on the page's story panel shows ${seen.page.join(', ') || 'nothing'}, the story's languages ${langs.join(', ')}`);
+        if (seen.xr.join() !== langs.join()) fail(at, `the language switch on the headset's panel (its regions lang:<language>) shows ${seen.xr.join(', ') || 'nothing'}, the story's languages ${langs.join(', ')}`);
+        const first = seen.lang;
+        for (const l of langs.filter(x => x !== first)) {
+          const before = await p.evaluate(() => document.querySelector('#story').textContent);
+          await p.evaluate(x => HOST.cur.peek(`setLang(${JSON.stringify(x)}, false)`), l);
+          await settle(500);
+          const now = await p.evaluate(() => ({ lang: HOST.cur.peek('LANG'), text: document.querySelector('#story').textContent, on: (document.querySelector('#story [data-lang] button[aria-pressed="true"]') || {}).dataset }));
+          if (now.lang !== l || !now.on || now.on.lang !== l) fail(at, `the language ${l} put on (setLang): LANG ${now.lang}, the page's switch lit ${now.on ? now.on.lang : 'none'}`);
+          if (now.text === before) fail(at, `the language ${l} put on (setLang): the story panel's words did not change`);
+          if (await panel(p, at, `the story in ${l}`, `${name}-${vn}-panel-story-${l}.png`)) painted++;
+          await p.evaluate(() => HOST.cur.peek('APP.enterExplore()')); await settle(800);
+          if (await panel(p, at, `explore mode in ${l}`, `${name}-${vn}-panel-explore-${l}.png`)) painted++;
+          await p.evaluate(() => HOST.cur.peek('APP.enterStory(0)')); await settle(500);
+        }
+        await p.evaluate(x => HOST.cur.peek(`setLang(${JSON.stringify(x)}, false)`), first);
+        await settle(400);
+        langNote = `; the language switch on the page and the headset's panel, ${langs.join(', ')}, each put on and painted`;
+      }
+      console.log(`loaded ${name} on a ${vn} page: ${Math.round(T)} s of story, played, explored; the headset's panel painted ${painted} time${painted === 1 ? '' : 's'} (the story, ${tabs.length} tab${tabs.length === 1 ? '' : 's'})${langNote}`);
+    } catch (e) { fail(at, e.message.split('\n')[0]); }
+    for (const e of [...new Set(errs)]) fail(at, 'console: ' + e);
+    await c.close();
+  }
+  await browser.close();
+  server.close();
+}

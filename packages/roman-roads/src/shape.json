@@ -1,0 +1,6 @@
+{
+  "about": "The shape of this story's shared state (collab.state()), recorded by its build (tools/engine/story.mjs, the v rule): change it only together with COLLAB_V.",
+  "v": 4,
+  "fields": [["main","bool"], ["sec","bool"], ["river","bool"], ["sea","bool"], ["width","num"], ["nodes","bool"], ["cities","bool"], ["nsize","num"], ["names","num"], ["jby","str"], ["net","str"], ["lift","bool"], ["rby","str"], ["jlift","str"], ["height","num"], ["mark","bool"], ["ffail","num"], ["frun","int"], ["fatk","num"], ["atk","str"], ["pathEnds","int[]|null"]],
+  "ctl": {"earth":["view"]}
+}
