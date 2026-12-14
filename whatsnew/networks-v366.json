@@ -1,0 +1,16 @@
+{
+  "version": "networks-v366",
+  "date": "2026-12-14",
+  "new": [
+    "In a headset, every story's clock now keeps real time: through Meta Horizon Link on a PC it ran several times too fast (a story second was not a real second), and so did the thumbstick's spin and zoom.",
+    "Globe stories in a headset (Roman roads, Airports): the thumbstick turns the globe more gently, slower the nearer you are; dragging with the trigger turns it less and waits for a clearer move."
+  ],
+  "test": [
+    "In a headset through Link: play Roman roads and time 10 s on the story's clock against a watch.",
+    "In explore mode on Roman roads: spin and zoom with the thumbstick, drag with the trigger, click a city without the globe moving.",
+    "On the page: the story's clock and explore mode as before."
+  ],
+  "untested": [
+    "Everything in a headset (Quest or Windows VR): placement, controllers, sound, comfort."
+  ]
+}

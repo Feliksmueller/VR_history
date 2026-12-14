@@ -1,0 +1,15 @@
+{
+  "version": "networks-v365",
+  "date": "2026-12-14",
+  "new": [
+    "Globe stories in a headset (Roman roads, Airports): the thumbstick turns the globe more gently, slower the nearer you are, and zooms slower; a light push moves a little.",
+    "Dragging a globe with the trigger turns it less per degree of the controller and waits for a clearer move, so a click no longer nudges it."
+  ],
+  "test": [
+    "In explore mode on Roman roads in a headset: spin and zoom with the thumbstick near and far; drag the globe with the trigger; click a city without the globe moving.",
+    "The same on Airports, and on a network story (stick and drag as before there)."
+  ],
+  "untested": [
+    "Everything in a headset (Quest or Windows VR): placement, controllers, sound, comfort."
+  ]
+}

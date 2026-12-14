@@ -1,0 +1,14 @@
+{
+  "version": "networks-v364",
+  "date": "2026-12-14",
+  "new": [
+    "Pressing VR on a PC with no headset ready (a Quest not in Meta Horizon Link) now says what to do, instead of the browser's \"session configuration is not supported\"."
+  ],
+  "test": [
+    "In Chrome on a PC with the Link runtime but the headset not in Link: press VR and read the message.",
+    "With the Quest in Link: press VR on Roman roads; the story opens in the headset."
+  ],
+  "untested": [
+    "Everything in a headset (Quest or Windows VR): placement, controllers, sound, comfort."
+  ]
+}

@@ -83,10 +83,10 @@
       "en": "Sea lanes"
     },
     "x.nodes": {
-      "en": "Junctions"
+      "en": "City junctions"
     },
     "x.nsize": {
-      "en": "Junction size"
+      "en": "City junction size"
     },
     "tab.places": {
       "en": "Places"
@@ -143,7 +143,7 @@
       "en": "Places"
     },
     "pl.sub": {
-      "en": "Every junction of the network, sized and coloured by how many routes meet there (degree) or by how many shortest journeys pass through it (betweenness)."
+      "en": "The great cities' junctions, sized and coloured by how many routes meet there (degree) or by how many shortest journeys pass through them (betweenness)."
     },
     "pl.top.btw": {
       "en": "Most journeys pass through ({0})"

@@ -70,6 +70,9 @@ function cityJunctions(N, LL, deg) {
 //   earth_w                                         the roads' width in pixels (a slider)
 //   earth_nodes, earth_nsize                        the junctions shown (0 to 1) and their size (a factor)
 //   earth_city                                      only the cities marked (setCities), larger and gold, the rest hidden (0 to 1)
+//   earth_only                                      only the great cities' junctions shown at all, still sized and coloured
+//                                                   by their measure (1, the default: the owner's word, 14 December 2026, the
+//                                                   many small junctions crowded the headset), and only they picked
 //   earth_btw                                       the junctions sized, coloured and lifted by degree (0) or betweenness (1)
 //   earth_net                                       the network the measures are of: every route (0) or main and secondary
 //                                                   roads alone (1)
@@ -262,13 +265,14 @@ void main() {
   pg.setAttribute('aCity', cityAttr);
   pg.setAttribute('aM', new THREE.BufferAttribute(aM, 4)); pg.setAttribute('aIn', new THREE.BufferAttribute(aIn, 2)); pg.setAttribute('aR', rAttr);
   const JU = { uSel: { value: new THREE.Vector4(0, 1, 0, 0) }, uNet: { value: 0 }, uS: { value: 1 }, uN: { value: 0 }, uJM: { value: 0 }, uJR: { value: 0 },
-    uH: U.uH, uLift: U.uLift, uMixH: U.uMixH, uDimJ: { value: 1 }, uNL: { value: ROADS.nodeLift }, uCity: { value: 0 } }, g = globeGLSL;
+    uH: U.uH, uLift: U.uLift, uMixH: U.uMixH, uDimJ: { value: 1 }, uNL: { value: ROADS.nodeLift }, uCity: { value: 0 }, uOnly: { value: 1 } }, g = globeGLSL;
+  let onlyC = true;   // (earth_only on: only the great cities' junctions picked)
   const pm = K.points(set, { hard: true, additive: false, uniforms: JU,
-    head: 'attribute vec4 aM; attribute vec2 aIn, aR; attribute float aCity; uniform vec4 uSel; uniform float uNet, uS, uN, uJM, uJR, uH, uLift, uMixH, uDimJ, uNL, uCity;',
+    head: 'attribute vec4 aM; attribute vec2 aIn, aR; attribute float aCity; uniform vec4 uSel; uniform float uNet, uS, uN, uJM, uJR, uH, uLift, uMixH, uDimJ, uNL, uCity, uOnly;',
     vertex: `float m = dot(aM, uSel), rh = mix(aR.x, aR.y, uMixH);
   vec4 mv2 = modelViewMatrix * vec4(pos * (1.0 + uNL + uH * (uJM * m + uJR * uLift * rh)), 1.0);
   gl_Position = projectionMatrix * mv2; gl_PointSize = pointPx(aSize * uS * mix(1.0 + 1.2 * m, 3.2, uCity * aCity), mv2);
-  vC = mix(mix(${g(ROADS.low)}, ${g(ROADS.high)}, m), ${g(ROADS.city)}, uCity * aCity); vA *= uN * uDimJ * mix((0.25 + 0.75 * m) * mix(aIn.x, aIn.y, uNet), aCity, uCity);` });
+  vC = mix(mix(${g(ROADS.low)}, ${g(ROADS.high)}, m), ${g(ROADS.city)}, uCity * aCity); vA *= uN * uDimJ * mix((0.25 + 0.75 * m) * mix(aIn.x, aIn.y, uNet), aCity, uCity) * mix(1.0, aCity, uOnly);` });
   pm.depthTest = true;
   const nodes = new THREE.Points(pg, pm);
   nodes.renderOrder = 3; nodes.frustumCulled = false;
@@ -559,7 +563,7 @@ void main() {
     let best = -1, bs = ROADS.pick;
     for (let i = 0; i < N; i++) {
       const ux = NP[3 * i], uy = NP[3 * i + 1], uz = NP[3 * i + 2];
-      if (!inN[i] || ux * ox + uy * oy + uz * oz < 1.0) continue;   // (on the far side of the Earth)
+      if (!inN[i] || (onlyC && !aCity[i]) || ux * ox + uy * oy + uz * oz < 1.0) continue;   // (not shown, or on the far side of the Earth)
       const r = nodeR(i), px = ux * r - ox, py = uy * r - oy, pz = uz * r - oz, t = px * dx + py * dy + pz * dz;
       if (t <= 0) continue;
       const q = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - t * t)) / t - 0.004 * nodeM(i);
@@ -571,7 +575,7 @@ void main() {
   for (const t of D.top) set.anchors[t.key] = globeXYZ(t.lat, t.lon, ROADS.nodeLift, 1);
   const _sz = new THREE.Vector2();
   return {
-    params: { earth_main: 1, earth_sec: 1, earth_river: 1, earth_sea: 1, earth_w: 2.2, earth_nodes: 0, earth_city: 0, earth_btw: 1, earth_nsize: 1, earth_net: 0, earth_rq: 0,
+    params: { earth_main: 1, earth_sec: 1, earth_river: 1, earth_sea: 1, earth_w: 2.2, earth_nodes: 0, earth_city: 0, earth_only: 1, earth_btw: 1, earth_nsize: 1, earth_net: 0, earth_rq: 0,
       earth_lift: 0, earth_h: 0.06, earth_jm: 0, earth_jr: 0, earth_mark: 0, earth_rob: 0, earth_dim: 1, earth_path: 0, earth_pathp: 0 },
     update(S) {
       // (half the eye's height in pixels: the headset's frame buffer's, else the page's drawing buffer, as NETD reads it)
@@ -589,6 +593,7 @@ void main() {
       JU.uN.value = clamp(S.earth_nodes, 0, 1); nodes.visible = JU.uN.value > 0.004;
       sel.set((1 - net) * (1 - b), (1 - net) * b, net * (1 - b), net * b); JU.uNet.value = net;
       JU.uS.value = Math.max(0.1, S.earth_nsize); JU.uJM.value = clamp(S.earth_jm, 0, 1); JU.uJR.value = clamp(S.earth_jr, 0, 1); JU.uDimJ.value = 0.25 + 0.75 * dim; JU.uCity.value = clamp(S.earth_city, 0, 1);
+      JU.uOnly.value = clamp(S.earth_only, 0, 1); onlyC = JU.uOnly.value > 0.5;
       PU.uP.value = path.nodes ? clamp(S.earth_path, 0, 1) : 0; PU.uReveal.value = clamp(S.earth_pathp, 0, 1);
       PU.uPW.value = Math.max(PS.min, RU.uW.value * PS.w);
       if (path.o) path.o.visible = PU.uP.value > 0.004;
@@ -738,7 +743,7 @@ const TIMELINE = {"v":1,"chapters":[{"key":"title","name":"The Earth","a":0,"b":
 
 // ================================================================= TEXT ==
 // the story's words by key and language: src/text.json, pasted by the build (tools/engine/SPEC.md, "Translations as data (T1)")
-const TEXT = {"langs":["en"],"strings":{"ch.title":{"en":"The Earth"},"ch.roads":{"en":"Roads"},"ch.net":{"en":"Network"},"title.lede":{"en":"The roads of the Roman world, laid on the land they crossed."},"title.earth":{"en":"A globe without borders: only land, height and water, as the Romans would have met it."},"title.credits":{"en":"Roads: Itiner-e (itiner-e.org), CC BY 4.0. Terrain: Natural Earth (public domain)."},"roads.title":{"en":"Roads, rivers and sea lanes"},"roads.intro":{"en":"{0} stretches of route, {1} km in all, from Britain to Egypt."},"roads.main":{"en":"Main roads, {0} km"},"roads.sec":{"en":"Secondary roads, {0} km"},"roads.river":{"en":"Rivers, {0} km"},"roads.sea":{"en":"Sea lanes, {0} km"},"net.title":{"en":"A network"},"net.intro":{"en":"Every stretch joins two places: {0} places, {1} links. {2} harbours join the sea lanes to the land."},"net.deg":{"en":"Sized by degree: how many routes meet at a place (at most {0})."},"net.btw":{"en":"Sized by betweenness: how many shortest journeys, in km, pass through a place."},"net.top":{"en":"The busiest crossings: {0}."},"net.explore":{"en":"Explore mode follows: each kind of route alone, the busiest roads raised into a ridge, and the shortest way between any two places."},"net.go":{"en":"Explore"},"tab.scenes":{"en":"Routes"},"scene.earth":{"en":"Roman roads"},"scene.earth.about":{"en":"The Roman roads on the Earth. Drag to turn it, scroll to come closer; pick a view."},"x.main":{"en":"Main roads"},"x.sec":{"en":"Secondary roads"},"x.river":{"en":"Rivers"},"x.sea":{"en":"Sea lanes"},"x.nodes":{"en":"Junctions"},"x.nsize":{"en":"Junction size"},"tab.places":{"en":"Places"},"tab.lift":{"en":"Centrality"},"tab.path":{"en":"Path"},"h.kinds":{"en":"Kinds of route"},"x.width":{"en":"Road width"},"x.names":{"en":"Names shown"},"x.names.off":{"en":"none"},"x.only":{"en":"Show one kind alone"},"o.all":{"en":"All"},"o.main":{"en":"Main"},"o.sec":{"en":"Secondary"},"o.river":{"en":"Rivers"},"o.sea":{"en":"Sea lanes"},"x.jby":{"en":"By"},"m.deg":{"en":"Degree"},"m.btw":{"en":"Betweenness"},"m.deg.road":{"en":"Degree of its ends"},"pl.title":{"en":"Places"},"pl.sub":{"en":"Every junction of the network, sized and coloured by how many routes meet there (degree) or by how many shortest journeys pass through it (betweenness)."},"pl.top.btw":{"en":"Most journeys pass through ({0})"},"pl.top.deg":{"en":"Most routes meet at ({0})"},"net.all.short":{"en":"all routes"},"net.roads.short":{"en":"roads only"},"n.routes":{"en":"degree {0}"},"n.unnamed":{"en":"A junction"},"n.tip":{"en":", degree {0}, betweenness #{1}"},"l.title":{"en":"Centrality"},"l.sub":{"en":"Raise the roads by how much they are used: the busiest form a ridge across the empire. The measures are worked out in the network you choose."},"x.net":{"en":"Network"},"net.all":{"en":"All routes"},"net.roads":{"en":"Main + secondary roads"},"l.net.all":{"en":"Roads, rivers, sea lanes and harbours: {0} places joined in one piece."},"l.net.roads":{"en":"Main and secondary roads alone: {0} places joined in one piece; islands and lands across the sea fall away."},"x.lift":{"en":"Raise the roads"},"x.rby":{"en":"Roads by"},"x.jlift":{"en":"Junctions"},"j.ground":{"en":"On the ground"},"j.roads":{"en":"On the roads"},"x.height":{"en":"Height at the highest"},"x.height.km":{"en":"about {0} km"},"l.note.btw":{"en":"A road’s betweenness: how many shortest journeys, in km, run along it."},"l.note.deg":{"en":"A road’s degree: the mean degree of the two places it joins. Sea lanes join the great harbours, so they stand high."},"p.title":{"en":"Shortest path"},"p.sub":{"en":"Click two places on the globe, From then To, or type their names. The way is the shortest in km."},"p.sub.xr":{"en":"Point at two places on the globe, From then To, or press an end and type its name."},"p.from":{"en":"From"},"p.to":{"en":"To"},"p.hint":{"en":"(next)"},"p.search":{"en":"Type a place’s name"},"p.go":{"en":"Find the way"},"p.swap":{"en":"Swap"},"p.clear":{"en":"Clear"},"p.random":{"en":"Any two"},"p.miss":{"en":"No place called “{0}”."},"p.err.same":{"en":"From and To are the same place."},"p.err.out":{"en":"One end is not in this network: try All routes."},"p.err.none":{"en":"No way joins these two in this network."},"p.choose":{"en":"Choose where to start."},"p.choose.to":{"en":"Now choose where to go."},"p.km":{"en":"{0} km"},"p.sum":{"en":"{0} stretches, through {1} places: {2}."},"p.share":{"en":"{0} {1} km"},"p.leg.km":{"en":"{0} km"},"p.more":{"en":"{0} more legs"},"k.main":{"en":"main road"},"k.sec":{"en":"secondary road"},"k.river":{"en":"river"},"k.sea":{"en":"sea lane"},"k.harbour":{"en":"harbour"},"kbd.from":{"en":"Where does the journey start?"},"kbd.to":{"en":"Where does it go?"},"lbl.from":{"en":"start"},"lbl.to":{"en":"end"},"x.look":{"en":"Look"},"look.above":{"en":"From above"},"look.tilt":{"en":"Tilted"},"tab.fail":{"en":"Failure"},"tab.attack":{"en":"Attack"},"x.mark":{"en":"Mark the busiest roads"},"f.title":{"en":"Random failure"},"f.sub":{"en":"Junctions fail by chance: a bridge washed away, a ford in flood, a town left empty. Take out more and watch the main and secondary roads fall apart."},"a.title":{"en":"Targeted attack"},"a.sub":{"en":"An enemy who knows the network strikes the most important junctions first, and picks again after each blow. Far fewer losses break the empire apart."},"x.ffail":{"en":"Junctions failed"},"x.fatk":{"en":"Junctions destroyed"},"x.atk":{"en":"Strike first at"},"atk.deg":{"en":"Most roads (degree)"},"atk.btw":{"en":"Most journeys (betweenness)"},"r.play":{"en":"Play"},"r.stop":{"en":"Stop"},"r.reset":{"en":"Back to whole"},"r.run":{"en":"Another random run"},"r.giant":{"en":"{0} still joined"},"r.giant.sub":{"en":"of the {0} junctions are still in the largest piece of the network. {1} removed, {2} pieces in all."},"r.rome":{"en":"Rome still reaches {0} of the network."},"r.rome.cut":{"en":"Rome itself is cut out."},"r.rome.lost":{"en":"Rome is no longer in the largest piece: it reaches only {0}."},"r.frags":{"en":"The largest pieces cut off"},"r.frag":{"en":"{0} places"},"r.frag.lbl":{"en":" and {0} places"},"r.plot":{"en":"Share still joined as junctions are removed"},"r.k.rnd":{"en":"random (mean of {0} runs)"},"r.k.deg":{"en":"by degree"},"r.k.btw":{"en":"by betweenness"},"r.note.f":{"en":"Over {0} random runs, half the network is cut off once {1} of the junctions fail, and nothing large is left at {2}."},"r.note.a.btw":{"en":"Striking at betweenness halves the network after only {0} of the junctions: {1} times fewer than chance needs ({2})."},"r.note.a.deg":{"en":"Striking at degree halves the network after {0} of the junctions, against {1} by chance. The busiest crossroads are not always the ones with most roads."},"r.legend":{"en":"Red: the largest piece. Each other colour: a piece cut off. Grey: small scraps. Dark dots: junctions lost."},"mk.legend":{"en":"Marked: the busier a road, the wider it is and the hotter its colour, from orange through gold to white for the busiest. Quiet roads fade back."},"title.legion":{"en":"A legionary stands over the empire. Its power marched on roads."},"x.cities":{"en":"The great cities"},"pl.cities":{"en":"The great cities of the empire"}}};
+const TEXT = {"langs":["en"],"strings":{"ch.title":{"en":"The Earth"},"ch.roads":{"en":"Roads"},"ch.net":{"en":"Network"},"title.lede":{"en":"The roads of the Roman world, laid on the land they crossed."},"title.earth":{"en":"A globe without borders: only land, height and water, as the Romans would have met it."},"title.credits":{"en":"Roads: Itiner-e (itiner-e.org), CC BY 4.0. Terrain: Natural Earth (public domain)."},"roads.title":{"en":"Roads, rivers and sea lanes"},"roads.intro":{"en":"{0} stretches of route, {1} km in all, from Britain to Egypt."},"roads.main":{"en":"Main roads, {0} km"},"roads.sec":{"en":"Secondary roads, {0} km"},"roads.river":{"en":"Rivers, {0} km"},"roads.sea":{"en":"Sea lanes, {0} km"},"net.title":{"en":"A network"},"net.intro":{"en":"Every stretch joins two places: {0} places, {1} links. {2} harbours join the sea lanes to the land."},"net.deg":{"en":"Sized by degree: how many routes meet at a place (at most {0})."},"net.btw":{"en":"Sized by betweenness: how many shortest journeys, in km, pass through a place."},"net.top":{"en":"The busiest crossings: {0}."},"net.explore":{"en":"Explore mode follows: each kind of route alone, the busiest roads raised into a ridge, and the shortest way between any two places."},"net.go":{"en":"Explore"},"tab.scenes":{"en":"Routes"},"scene.earth":{"en":"Roman roads"},"scene.earth.about":{"en":"The Roman roads on the Earth. Drag to turn it, scroll to come closer; pick a view."},"x.main":{"en":"Main roads"},"x.sec":{"en":"Secondary roads"},"x.river":{"en":"Rivers"},"x.sea":{"en":"Sea lanes"},"x.nodes":{"en":"City junctions"},"x.nsize":{"en":"City junction size"},"tab.places":{"en":"Places"},"tab.lift":{"en":"Centrality"},"tab.path":{"en":"Path"},"h.kinds":{"en":"Kinds of route"},"x.width":{"en":"Road width"},"x.names":{"en":"Names shown"},"x.names.off":{"en":"none"},"x.only":{"en":"Show one kind alone"},"o.all":{"en":"All"},"o.main":{"en":"Main"},"o.sec":{"en":"Secondary"},"o.river":{"en":"Rivers"},"o.sea":{"en":"Sea lanes"},"x.jby":{"en":"By"},"m.deg":{"en":"Degree"},"m.btw":{"en":"Betweenness"},"m.deg.road":{"en":"Degree of its ends"},"pl.title":{"en":"Places"},"pl.sub":{"en":"The great cities' junctions, sized and coloured by how many routes meet there (degree) or by how many shortest journeys pass through them (betweenness)."},"pl.top.btw":{"en":"Most journeys pass through ({0})"},"pl.top.deg":{"en":"Most routes meet at ({0})"},"net.all.short":{"en":"all routes"},"net.roads.short":{"en":"roads only"},"n.routes":{"en":"degree {0}"},"n.unnamed":{"en":"A junction"},"n.tip":{"en":", degree {0}, betweenness #{1}"},"l.title":{"en":"Centrality"},"l.sub":{"en":"Raise the roads by how much they are used: the busiest form a ridge across the empire. The measures are worked out in the network you choose."},"x.net":{"en":"Network"},"net.all":{"en":"All routes"},"net.roads":{"en":"Main + secondary roads"},"l.net.all":{"en":"Roads, rivers, sea lanes and harbours: {0} places joined in one piece."},"l.net.roads":{"en":"Main and secondary roads alone: {0} places joined in one piece; islands and lands across the sea fall away."},"x.lift":{"en":"Raise the roads"},"x.rby":{"en":"Roads by"},"x.jlift":{"en":"Junctions"},"j.ground":{"en":"On the ground"},"j.roads":{"en":"On the roads"},"x.height":{"en":"Height at the highest"},"x.height.km":{"en":"about {0} km"},"l.note.btw":{"en":"A road’s betweenness: how many shortest journeys, in km, run along it."},"l.note.deg":{"en":"A road’s degree: the mean degree of the two places it joins. Sea lanes join the great harbours, so they stand high."},"p.title":{"en":"Shortest path"},"p.sub":{"en":"Click two places on the globe, From then To, or type their names. The way is the shortest in km."},"p.sub.xr":{"en":"Point at two places on the globe, From then To, or press an end and type its name."},"p.from":{"en":"From"},"p.to":{"en":"To"},"p.hint":{"en":"(next)"},"p.search":{"en":"Type a place’s name"},"p.go":{"en":"Find the way"},"p.swap":{"en":"Swap"},"p.clear":{"en":"Clear"},"p.random":{"en":"Any two"},"p.miss":{"en":"No place called “{0}”."},"p.err.same":{"en":"From and To are the same place."},"p.err.out":{"en":"One end is not in this network: try All routes."},"p.err.none":{"en":"No way joins these two in this network."},"p.choose":{"en":"Choose where to start."},"p.choose.to":{"en":"Now choose where to go."},"p.km":{"en":"{0} km"},"p.sum":{"en":"{0} stretches, through {1} places: {2}."},"p.share":{"en":"{0} {1} km"},"p.leg.km":{"en":"{0} km"},"p.more":{"en":"{0} more legs"},"k.main":{"en":"main road"},"k.sec":{"en":"secondary road"},"k.river":{"en":"river"},"k.sea":{"en":"sea lane"},"k.harbour":{"en":"harbour"},"kbd.from":{"en":"Where does the journey start?"},"kbd.to":{"en":"Where does it go?"},"lbl.from":{"en":"start"},"lbl.to":{"en":"end"},"x.look":{"en":"Look"},"look.above":{"en":"From above"},"look.tilt":{"en":"Tilted"},"tab.fail":{"en":"Failure"},"tab.attack":{"en":"Attack"},"x.mark":{"en":"Mark the busiest roads"},"f.title":{"en":"Random failure"},"f.sub":{"en":"Junctions fail by chance: a bridge washed away, a ford in flood, a town left empty. Take out more and watch the main and secondary roads fall apart."},"a.title":{"en":"Targeted attack"},"a.sub":{"en":"An enemy who knows the network strikes the most important junctions first, and picks again after each blow. Far fewer losses break the empire apart."},"x.ffail":{"en":"Junctions failed"},"x.fatk":{"en":"Junctions destroyed"},"x.atk":{"en":"Strike first at"},"atk.deg":{"en":"Most roads (degree)"},"atk.btw":{"en":"Most journeys (betweenness)"},"r.play":{"en":"Play"},"r.stop":{"en":"Stop"},"r.reset":{"en":"Back to whole"},"r.run":{"en":"Another random run"},"r.giant":{"en":"{0} still joined"},"r.giant.sub":{"en":"of the {0} junctions are still in the largest piece of the network. {1} removed, {2} pieces in all."},"r.rome":{"en":"Rome still reaches {0} of the network."},"r.rome.cut":{"en":"Rome itself is cut out."},"r.rome.lost":{"en":"Rome is no longer in the largest piece: it reaches only {0}."},"r.frags":{"en":"The largest pieces cut off"},"r.frag":{"en":"{0} places"},"r.frag.lbl":{"en":" and {0} places"},"r.plot":{"en":"Share still joined as junctions are removed"},"r.k.rnd":{"en":"random (mean of {0} runs)"},"r.k.deg":{"en":"by degree"},"r.k.btw":{"en":"by betweenness"},"r.note.f":{"en":"Over {0} random runs, half the network is cut off once {1} of the junctions fail, and nothing large is left at {2}."},"r.note.a.btw":{"en":"Striking at betweenness halves the network after only {0} of the junctions: {1} times fewer than chance needs ({2})."},"r.note.a.deg":{"en":"Striking at degree halves the network after {0} of the junctions, against {1} by chance. The busiest crossroads are not always the ones with most roads."},"r.legend":{"en":"Red: the largest piece. Each other colour: a piece cut off. Grey: small scraps. Dark dots: junctions lost."},"mk.legend":{"en":"Marked: the busier a road, the wider it is and the hotter its colour, from orange through gold to white for the busiest. Quiet roads fade back."},"title.legion":{"en":"A legionary stands over the empire. Its power marched on roads."},"x.cities":{"en":"The great cities"},"pl.cities":{"en":"The great cities of the empire"}}};
 
 // the sets, in the order the build names them (src/build.mjs), written by the build (tools/engine/SPEC.md, "One list of sets")
 const SET_ORDER = ['earth'];
@@ -1036,7 +1041,7 @@ const PANES = {
       ...(X.cities ? [{ head: T('pl.cities') }, { list: R.cities.map((c, k) => ({ id: 'city:' + k, name: c.name,
         note: T('n.routes', R.NETS[netI()].deg[c.i]), act: () => { flyToNode(c.i, true); } })), max: { page: 40, xr: 7 } }] : [
       { head: T(X.jby === 'btw' ? 'pl.top.btw' : 'pl.top.deg', T(X.net === 'roads' ? 'net.roads.short' : 'net.all.short')) },
-      { list: top.map((i, k) => ({ id: 'top:' + i, n: k + 1, name: R.names[i], line: T('n.routes', R.NETS[netI()].deg[i]), note: X.jby === 'btw' ? '#' + (k + 1) : '',
+      { list: top.map((i, k) => ({ id: 'top:' + i, n: k + 1, name: placeName(i), line: T('n.routes', R.NETS[netI()].deg[i]), note: X.jby === 'btw' ? '#' + (k + 1) : '',
         act: () => { flyToNode(i); } })), max: { page: 8, xr: 6 } }]),
     ];
   },
@@ -1262,15 +1267,33 @@ const NAMES_SET = {
   ch: 0.42,            // a letter's width, in label heights
   stops: 6,            // the path's stops named beside its two ends (the best-joined, each name once)
 };
+// the place names in the headset, large, small or off (the owner's word, 14 December 2026: a button wherever names pop
+// up): the Names button under the story (drawMainFoot) and in explore's footer (drawFootX), e6_panels.js; each press the
+// next, kept on this device. Small scales every label (xrLabelH, e5_xr.js) and the thinning's boxes; off hides each but
+// the pointer's tip (labelFade). The page's labels are its own (the Places tab's Names slider)
+const NAMES_XR = { modes: ['large', 'small', 'off'], k: { large: 1, small: 0.55, off: 0 }, m: 'large' };
+try { const m = localStorage.getItem('romanRoadsNames'); if (NAMES_XR.modes.includes(m)) NAMES_XR.m = m; } catch (e) { /* storage blocked */ }
+const namesK = () => NAMES_XR.k[NAMES_XR.m];
+function namesNext() {
+  const M = NAMES_XR.modes;
+  NAMES_XR.m = M[(M.indexOf(NAMES_XR.m) + 1) % M.length];
+  try { localStorage.setItem('romanRoadsNames', NAMES_XR.m); } catch (e) { /* storage blocked */ }
+  LAB.t = 0;   // (thinned again at once, for the new size)
+}
 const LAB = { key: '', t: 0 };
 const RANKS = {};
-// the junctions of a network by a measure, best first, each name once (named ones only)
+// the great cities' junctions, each to its city's name (the only junctions shown: roads.js, earth_only)
+let CITY_AT = null;
+const cityAt = () => CITY_AT || (CITY_AT = new Map(RM().cities.map(c => [c.i, c.name])));
+// a junction's name as the labels give it: its great city's where it is one
+const placeName = i => cityAt().get(i) || RM().names[i];
+// the great cities' junctions of a network by a measure, best first, each name once
 function topPlaces(net, by, n) {
   const k = net + by;
   if (!RANKS[k]) {
-    const R = RM(), M = R.NETS[net], v = by === 'btw' ? M.btw : M.deg, seen = new Set();
-    RANKS[k] = [...Array(R.N).keys()].filter(i => R.names[i] && M.deg[i]).sort((a, b) => v[b] - v[a] || M.deg[b] - M.deg[a])
-      .filter(i => (seen.has(R.names[i]) ? false : (seen.add(R.names[i]), true)));
+    const R = RM(), M = R.NETS[net], v = by === 'btw' ? M.btw : M.deg, seen = new Set(), C = cityAt();
+    RANKS[k] = [...Array(R.N).keys()].filter(i => C.has(i) && M.deg[i]).sort((a, b) => v[b] - v[a] || M.deg[b] - M.deg[a])
+      .filter(i => (seen.has(placeName(i)) ? false : (seen.add(placeName(i)), true)));
   }
   return RANKS[k].slice(0, n);
 }
@@ -1316,7 +1339,7 @@ function labelsMake() {
       .slice(0, NAMES_SET.stops).forEach(i => { shown.delete(R.names[i]); add(i, `<b>${esc(R.names[i])}</b>`, 'amb', 'road', false); });
   }
   if (X.cities) { R.cities.forEach(c => { add(c.i, `<b>${esc(c.name)}</b>`, 'amb', 'node', true); LBL.extra[LBL.extra.length - 1].el.style.fontSize = CITY_STORY.px + 'px'; }); return; }
-  if (X.nodes) for (const i of topPlaces(netI(), X.jby, Math.round(X.names))) if (!shown.has(R.names[i])) add(i, `<b>${esc(R.names[i])}</b>`, '', 'node', false);
+  if (X.nodes) for (const i of topPlaces(netI(), X.jby, Math.round(X.names))) if (!shown.has(R.names[i])) add(i, `<b>${esc(placeName(i))}</b>`, '', 'node', false);
 }
 // which labels show: in order (the path's first, then by rank), each only where it covers none shown before it, as seen
 // from your eye (the page's camera, the headset's head), in the plane across your view of the Earth's middle
@@ -1331,7 +1354,7 @@ function labelsThin() {
   _lf.copy(c).multiplyScalar(-1 / cl); _lr.set(0, 1, 0).cross(_lf);
   if (_lr.lengthSq() < 1e-6) _lr.set(1, 0, 0);
   _lr.normalize(); _lu.copy(_lf).cross(_lr).normalize();
-  const h = XR.on ? NAMES_SET.xr : NAMES_SET.page / (0.5 * window.innerHeight) * Math.tan(GL.camera.fov * Math.PI / 360), boxes = [];
+  const h = XR.on ? NAMES_SET.xr * Math.max(0.1, namesK()) : NAMES_SET.page / (0.5 * window.innerHeight) * Math.tan(GL.camera.fov * Math.PI / 360), boxes = [];
   for (const L of LBL.extra) {
     const p = L.at();
     _lp.set(p[0] - c.x, p[1] - c.y, p[2] - c.z);
@@ -1350,7 +1373,7 @@ function labelsThin() {
 const _lfc = new THREE.Vector3(), _lfm = new THREE.Matrix4(), _lfp = new THREE.Vector3(), _lfInv = new Map();
 function labelFade(L, c) {
   if (!L) return _lfc.setFromMatrixPosition(GL.camera.matrixWorld).applyMatrix4(_lfm.copy(GL.world.matrixWorld).invert());
-  if (L.cull) return 0;
+  if (L.cull || (XR.on && !namesK())) return 0;   // (thinned out, or the headset's names off: NAMES_XR)
   const s = GL.sets[L.set];
   if (!s || !s.shows) return 1;
   let q = _lfInv.get(s);
@@ -1455,7 +1478,7 @@ function bindCanvas() {
 //#use WEBXR XR _xd _xq2 _xa _xX xrPlace xrPlaceLife xrCap xrRecenterAsk xrRecenter xrLifeHome xrLabelMode xrCardMode
 //#use xrFreeOn xrSig xrWalking xrPanels xrRoomOnly xrAway _xrNoWalk xrIdle compileLate xrWarm xrCards xrAllHere xrCaption _fq yawOf
 //#use xrQ xrSceneRot xrPanelPose xrRigTurn xrFace xrSettings LBL_STYLE labelWords labelPaint labelTex labelRedraw
-//#use labelSprite labelSign dropSprite hideLabelXR placeLabelXR xrLabelH xrTip _prc pickMemo pickRay xrController xrLetGo buzz
+//#use labelSprite labelSign dropSprite hideLabelXR placeLabelXR xrTip _prc pickMemo pickRay xrController xrLetGo buzz
 //#use rayAngles startDrag dragGlobe xrPress xrPressScene xrRelease xrReleaseScene xrGrab xrGrabScene _gq carry
 //#use xrCarryScene xrResize xrPoint xrBallHit xrSceneHit xrDrag xrSticks _xUp xrBegin xrPosed xrPointed xrUpdate
 //#use xrExtraAlpha xrClickPick xrMinD xrZoom xrMsg xrStart xrOnReset xrEnterScene xrOnEnter xrStars XR_AWAY_MS
@@ -1464,11 +1487,14 @@ function bindCanvas() {
 //#use XR_HOME xrHomeOK xrHome steers stkCarry trigOnly trigFree holdStick HS holdSticks HOLD holdDz holdTrig holdInit OWN_ORDER ownNear ownUp ownFacing ownTurn ownIdx
 // (the parts the rows of PANES draw with, added by the build: tools/engine/SPEC.md, "The row parts the build adds")
 //#use xrPickSuggestion
+// The default headset parts (tools/engine/defaults/e5_xr.js, its later changes reaching this story) with the label's
+// height the story's own: the shared 2.1 cm at arm's length (xrLabelH) times the Names button's size (NAMES_XR,
+// engine/e4_explore.js: large 1, small 0.55; off is hidden by labelFade, so never drawn at 0)
+function xrLabelH() { return 0.021 * Math.max(0.1, namesK()) / XR.R; }
 //#from e6_panels
 //#use head VC vfont cssColor rr wrapLines textBlock fitText fitTitle vButton swatch makePanel panelDepth panelTick
 //#use panelPaint FADE FADECV panelFade panelSend panelPatch
 //#use sigMain
-//#use sigMainS
 // explore mode in the main panel's signature: everything its panes show (drawn again only when this changes): the tab,
 // the scene, the controls and XDEF's fields, and sigMainXS()'s terms where the story declares it
 //#use sigMainX
@@ -1477,8 +1503,6 @@ function bindCanvas() {
 // (FLOW_BOLD); a story with its own value writes that const here and takes the name off this line
 //#use XR_HERE XR_TITLE XR_STEP_LINES FLOW_BOLD xrLandingClose drawStoriesPane
 //#use xrHint drawMain
-// under the story the line and the hint, and with more than one language the language switch (T1)
-//#use drawMainFoot
 
 //#use STY storyOpacity FADEB drawStoryPane drawStoryEl
 //#use drawExplorePane
@@ -1486,9 +1510,45 @@ function bindCanvas() {
 // page's (drawPane)
 //#use drawTabPane drawPane flow head~2 vSlider stats
 
-//#use sigFoot drawFoot drawFootX
+//#use sigFoot drawFoot
+// The default panel (tools/engine/defaults/e6_panels.js, its later changes reaching this story) with the story's own:
+// - drawPlot: the Failure and Attack tabs' rows are made as the story runs (robRows, e4_explore.js), so the build, which
+//   reads the rows written in PANES, never sees their plot row and adds no part to draw it in a headset (the page's
+//   plotHtml is taken by hand in e4_explore.js for the same reason). Without it the headset's panel threw "drawPlot is
+//   not defined" on those tabs.
+// - the Names button (NAMES_XR, e4_explore.js: large, small, off) under the story and in explore's footer, so the place
+//   names can be made smaller or put away wherever they pop up (the owner's word, 14 December 2026): the default's
+//   drawMainFoot and drawFootX dropped above and written here with it, and the panels' signatures carrying its state
+//   (sigMainS, sigFootX) so a press draws them again.
+//#use drawPlot
 // (the parts the rows of PANES draw with, added by the build: tools/engine/SPEC.md, "The row parts the build adds")
 //#use numRow searchField KROWS drawKeyboard drawList drawSeg drawEnds
+// the hint names what the grip carries
+const XR_CARRY = 'the globe';
+const namesLabel = () => 'Names: ' + NAMES_XR.m;
+// the story's own part of the main panel's signature (sigMain): the Names button's state
+const sigMainS = () => NAMES_XR.m;
+// explore's footer signature (sigFoot, after its 'x'): the default's turn, and the Names button's state
+const sigFootX = () => X.turn + NAMES_XR.m;
+// under the story: the line, the hint and, at its right, the Names button (the default's, with one language, and the button)
+function drawMainFoot(ctx, P, story) {
+  if (!story) return;
+  const bw = 200;
+  ctx.fillStyle = VC.line; ctx.fillRect(36, P.h - 96, P.w - 72, 2);
+  textBlock(ctx, HOST.room && HOST.room.inRoom() ? HOST.room.gripHint : xrHint(), 44, P.h - 74, P.w - 88 - bw - 20, 22, 30, VC.faint);
+  vButton(ctx, P, 'names', P.w - 44 - bw, P.h - 82, bw, 56, namesLabel(), namesNext, { on: NAMES_XR.m !== 'off', px: 22 });
+}
+// explore mode's footer: the default's turn, zoom and whole scene, then the Names button
+function drawFootX(ctx, P) {
+  setFont(ctx, vfont(22)); ctx.fillStyle = VC.muted; ctx.fillText('Turn', 28, 58);
+  vButton(ctx, P, 'turn:on', 100, 40, 90, 56, 'On', () => setTurn('on'), { on: X.turn === 'on', px: 22 });
+  vButton(ctx, P, 'turn:off', 198, 40, 90, 56, 'Off', () => setTurn('off'), { on: X.turn === 'off', px: 22 });
+  ctx.fillText('Zoom', 330, 58);
+  vButton(ctx, P, 'z-', 404, 40, 56, 56, '−', () => xrZoom(1.3), { px: 28 });
+  vButton(ctx, P, 'z+', 466, 40, 56, 56, '+', () => xrZoom(1 / 1.3), { px: 28 });
+  vButton(ctx, P, 'home', 548, 40, 210, 56, 'Whole scene', () => (typeof xrWhole === 'function' ? xrWhole() : flyTo(view(X.scene, 'default'))), { px: 22 });
+  vButton(ctx, P, 'names', 774, 40, 210, 56, namesLabel(), namesNext, { on: NAMES_XR.m !== 'off', px: 22 });
+}
 //#from e7_app
 //#use AUD
 // ------------------------------------------------------------- narration --

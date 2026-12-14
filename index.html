@@ -905,7 +905,7 @@ const HOST = {
   list: (self.STORY_LIST || []).slice(), listRev: 0,
   // this shell's release (written by tools/release.mjs): n, the release whose shell files these are; id, their
   // fingerprint; format, the shared rooms' FORMAT. version.json says the same of the latest release
-  shell: { n: 363, id: '9a0e638689d20dbf', format: 'networks-77' },
+  shell: { n: 366, id: '43f9d75a895cd974', format: 'networks-77' },
   factories: {}, loaded: {}, cur: null, curKey: null, busy: false, queued: '',
   renderer: null, session: null, mode: null, inputs: [], quiet: false,
   // the one renderer all stories draw with; its internal listeners belong to it, not to a story
@@ -2281,7 +2281,13 @@ HOST.xr = (function () {
     last = null;
     let s;
     // (v232: a refusal kept, so the headset bench's Enter AR can say why: bench.js, HOST.xr.reqErr)
-    try { s = await ask(mode, extra); } catch (e) { asked = ''; plain = false; reqErr = { at: Date.now(), mode, msg: String(e && e.message || e).slice(0, 200) }; throw e; }   // (a refusal leaves no mode for the next session to be counted as)
+    try { s = await ask(mode, extra); } catch (e) {
+      asked = ''; plain = false; reqErr = { at: Date.now(), mode, msg: String(e && e.message || e).slice(0, 200) };   // (a refusal leaves no mode for the next session to be counted as)
+      // (v364) a PC's VR runtime (Meta Horizon Link, SteamVR) with no headset ready refuses every VR session: the browser's
+      // own "session configuration is not supported" says nothing of why, so the message says what to do; the name kept
+      if (mode === 'immersive-vr' && e && e.name === 'NotSupportedError') throw new DOMException('No VR headset is ready. On a PC, connect your Quest with Meta Horizon Link (cable or Air Link) and start Link on the headset, then press VR again. (Browser said: ' + e.message + ')', 'NotSupportedError');
+      throw e;
+    }
     // (v202: what the session was asked for and what it got, in every note's log: why a session has no layers)
     try { log('xr session', { mode, asked: last || [], got: Array.from(s.enabledFeatures || []), dropped: mode === 'immersive-vr' ? (X.noLayers ? X.note : '') : X.ar ? X.arNote : '' }); } catch (e) { /* only told */ }
     if (HOST.xr.sharpPrep) try { await HOST.xr.sharpPrep(s); } catch (e) { console.warn('Sharp text was not prepared:', e); }
@@ -3589,7 +3595,7 @@ HOST.mods = (function () {
       if (L && L.parts) for (const a of Object.keys(L.parts)) Object.assign(E.parts[a] || (E.parts[a] = {}), L.parts[a]);
     }
   }
-  const MODS_FP = {"occlusion":"f3e93643a61128b9","ships":"19f2415c1d21bb67","notes":"e73a3d3666c7f2f4","perfRun":"e618e84b1db225cc","bench":"2f74787cf45f705d","engine":"40776a528b7fbd99","globeLand":"84e279caa44e43c0","takes":"7f58950df1c3af11"};   // (stamped by tools/release.mjs; a name it lacks, an unreleased checkout's, takes the file as it comes)
+  const MODS_FP = {"occlusion":"f3e93643a61128b9","ships":"19f2415c1d21bb67","notes":"e73a3d3666c7f2f4","perfRun":"e618e84b1db225cc","bench":"2f74787cf45f705d","engine":"6f3e4a740248a042","globeLand":"84e279caa44e43c0","takes":"7f58950df1c3af11"};   // (stamped by tools/release.mjs; a name it lacks, an unreleased checkout's, takes the file as it comes)
   function linked(name) {
     const m = HOST[name];
     try {

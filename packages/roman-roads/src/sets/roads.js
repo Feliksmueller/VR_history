@@ -5,6 +5,9 @@
 //   earth_w                                         the roads' width in pixels (a slider)
 //   earth_nodes, earth_nsize                        the junctions shown (0 to 1) and their size (a factor)
 //   earth_city                                      only the cities marked (setCities), larger and gold, the rest hidden (0 to 1)
+//   earth_only                                      only the great cities' junctions shown at all, still sized and coloured
+//                                                   by their measure (1, the default: the owner's word, 14 December 2026, the
+//                                                   many small junctions crowded the headset), and only they picked
 //   earth_btw                                       the junctions sized, coloured and lifted by degree (0) or betweenness (1)
 //   earth_net                                       the network the measures are of: every route (0) or main and secondary
 //                                                   roads alone (1)
@@ -197,13 +200,14 @@ void main() {
   pg.setAttribute('aCity', cityAttr);
   pg.setAttribute('aM', new THREE.BufferAttribute(aM, 4)); pg.setAttribute('aIn', new THREE.BufferAttribute(aIn, 2)); pg.setAttribute('aR', rAttr);
   const JU = { uSel: { value: new THREE.Vector4(0, 1, 0, 0) }, uNet: { value: 0 }, uS: { value: 1 }, uN: { value: 0 }, uJM: { value: 0 }, uJR: { value: 0 },
-    uH: U.uH, uLift: U.uLift, uMixH: U.uMixH, uDimJ: { value: 1 }, uNL: { value: ROADS.nodeLift }, uCity: { value: 0 } }, g = globeGLSL;
+    uH: U.uH, uLift: U.uLift, uMixH: U.uMixH, uDimJ: { value: 1 }, uNL: { value: ROADS.nodeLift }, uCity: { value: 0 }, uOnly: { value: 1 } }, g = globeGLSL;
+  let onlyC = true;   // (earth_only on: only the great cities' junctions picked)
   const pm = K.points(set, { hard: true, additive: false, uniforms: JU,
-    head: 'attribute vec4 aM; attribute vec2 aIn, aR; attribute float aCity; uniform vec4 uSel; uniform float uNet, uS, uN, uJM, uJR, uH, uLift, uMixH, uDimJ, uNL, uCity;',
+    head: 'attribute vec4 aM; attribute vec2 aIn, aR; attribute float aCity; uniform vec4 uSel; uniform float uNet, uS, uN, uJM, uJR, uH, uLift, uMixH, uDimJ, uNL, uCity, uOnly;',
     vertex: `float m = dot(aM, uSel), rh = mix(aR.x, aR.y, uMixH);
   vec4 mv2 = modelViewMatrix * vec4(pos * (1.0 + uNL + uH * (uJM * m + uJR * uLift * rh)), 1.0);
   gl_Position = projectionMatrix * mv2; gl_PointSize = pointPx(aSize * uS * mix(1.0 + 1.2 * m, 3.2, uCity * aCity), mv2);
-  vC = mix(mix(${g(ROADS.low)}, ${g(ROADS.high)}, m), ${g(ROADS.city)}, uCity * aCity); vA *= uN * uDimJ * mix((0.25 + 0.75 * m) * mix(aIn.x, aIn.y, uNet), aCity, uCity);` });
+  vC = mix(mix(${g(ROADS.low)}, ${g(ROADS.high)}, m), ${g(ROADS.city)}, uCity * aCity); vA *= uN * uDimJ * mix((0.25 + 0.75 * m) * mix(aIn.x, aIn.y, uNet), aCity, uCity) * mix(1.0, aCity, uOnly);` });
   pm.depthTest = true;
   const nodes = new THREE.Points(pg, pm);
   nodes.renderOrder = 3; nodes.frustumCulled = false;
@@ -494,7 +498,7 @@ void main() {
     let best = -1, bs = ROADS.pick;
     for (let i = 0; i < N; i++) {
       const ux = NP[3 * i], uy = NP[3 * i + 1], uz = NP[3 * i + 2];
-      if (!inN[i] || ux * ox + uy * oy + uz * oz < 1.0) continue;   // (on the far side of the Earth)
+      if (!inN[i] || (onlyC && !aCity[i]) || ux * ox + uy * oy + uz * oz < 1.0) continue;   // (not shown, or on the far side of the Earth)
       const r = nodeR(i), px = ux * r - ox, py = uy * r - oy, pz = uz * r - oz, t = px * dx + py * dy + pz * dz;
       if (t <= 0) continue;
       const q = Math.sqrt(Math.max(0, px * px + py * py + pz * pz - t * t)) / t - 0.004 * nodeM(i);
@@ -506,7 +510,7 @@ void main() {
   for (const t of D.top) set.anchors[t.key] = globeXYZ(t.lat, t.lon, ROADS.nodeLift, 1);
   const _sz = new THREE.Vector2();
   return {
-    params: { earth_main: 1, earth_sec: 1, earth_river: 1, earth_sea: 1, earth_w: 2.2, earth_nodes: 0, earth_city: 0, earth_btw: 1, earth_nsize: 1, earth_net: 0, earth_rq: 0,
+    params: { earth_main: 1, earth_sec: 1, earth_river: 1, earth_sea: 1, earth_w: 2.2, earth_nodes: 0, earth_city: 0, earth_only: 1, earth_btw: 1, earth_nsize: 1, earth_net: 0, earth_rq: 0,
       earth_lift: 0, earth_h: 0.06, earth_jm: 0, earth_jr: 0, earth_mark: 0, earth_rob: 0, earth_dim: 1, earth_path: 0, earth_pathp: 0 },
     update(S) {
       // (half the eye's height in pixels: the headset's frame buffer's, else the page's drawing buffer, as NETD reads it)
@@ -524,6 +528,7 @@ void main() {
       JU.uN.value = clamp(S.earth_nodes, 0, 1); nodes.visible = JU.uN.value > 0.004;
       sel.set((1 - net) * (1 - b), (1 - net) * b, net * (1 - b), net * b); JU.uNet.value = net;
       JU.uS.value = Math.max(0.1, S.earth_nsize); JU.uJM.value = clamp(S.earth_jm, 0, 1); JU.uJR.value = clamp(S.earth_jr, 0, 1); JU.uDimJ.value = 0.25 + 0.75 * dim; JU.uCity.value = clamp(S.earth_city, 0, 1);
+      JU.uOnly.value = clamp(S.earth_only, 0, 1); onlyC = JU.uOnly.value > 0.5;
       PU.uP.value = path.nodes ? clamp(S.earth_path, 0, 1) : 0; PU.uReveal.value = clamp(S.earth_pathp, 0, 1);
       PU.uPW.value = Math.max(PS.min, RU.uW.value * PS.w);
       if (path.o) path.o.visible = PU.uP.value > 0.004;

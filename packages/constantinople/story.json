@@ -1,0 +1,16 @@
+{
+  "key": "constantinople",
+  "api": 1,
+  "version": "0.1.0",
+  "title": "Constantinople",
+  "kick": "A Byzantine city in 3D",
+  "col": "#d4ae5c",
+  "desc": "A guided flight over Byzantine Constantinople: its land walls, aqueduct, squares, Hippodrome and Hagia Sophia, with guards, merchants and racing chariots.",
+  "len": "Story 2:28",
+  "loading": "Building Constantinople",
+  "authors": "FILL IN: who made it",
+  "list": "stories",
+  "needs": 350,
+  "engine": 1,
+  "order": 45
+}

@@ -5,6 +5,7 @@
     "geometric-networks",
     "empire-network",
     "roman-roads",
+    "constantinople",
     "flock"
   ],
   "packages": [
@@ -89,12 +90,41 @@
       "list": "stories",
       "needs": 350,
       "engine": 1,
-      "fp": "683bca1da64af1fd",
-      "bytes": 2099200,
+      "fp": "27f055e2ed9746f1",
+      "bytes": 2104331,
       "files": {
         "img/relief.jpg": "9a6ca4bfefa81d16",
-        "main.js": "b08f976725701369",
+        "main.js": "2284218c4dde50ae",
         "story.json": "b1af161763a9ca73"
+      }
+    },
+    {
+      "key": "constantinople",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "Constantinople",
+      "kick": "A Byzantine city in 3D",
+      "col": "#d4ae5c",
+      "desc": "A guided flight over Byzantine Constantinople: its land walls, aqueduct, squares, Hippodrome and Hagia Sophia, with guards, merchants and racing chariots.",
+      "len": "Story 2:28",
+      "loading": "Building Constantinople",
+      "authors": "FILL IN: who made it",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "0ec65af0b2f5d5d9",
+      "bytes": 8822925,
+      "files": {
+        "data/city.bin": "8b989baee017098a",
+        "data/elites.json": "8b287d8473766b66",
+        "data/tex/aqueduct.jpg": "f41079bc8e776cb6",
+        "data/tex/churches.jpg": "34cdc858a80412b1",
+        "data/tex/fora.jpg": "06e5415479404f39",
+        "data/tex/houses.jpg": "61fb33a7a92fcd1d",
+        "data/tex/palace.jpg": "f73f6dd6baad43f1",
+        "data/tex/walls.jpg": "a498749f625e6bbd",
+        "main.js": "c422465acada2546",
+        "story.json": "4810b48117b92838"
       }
     },
     {

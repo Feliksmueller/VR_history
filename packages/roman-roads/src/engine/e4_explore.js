@@ -156,7 +156,7 @@ const PANES = {
       ...(X.cities ? [{ head: T('pl.cities') }, { list: R.cities.map((c, k) => ({ id: 'city:' + k, name: c.name,
         note: T('n.routes', R.NETS[netI()].deg[c.i]), act: () => { flyToNode(c.i, true); } })), max: { page: 40, xr: 7 } }] : [
       { head: T(X.jby === 'btw' ? 'pl.top.btw' : 'pl.top.deg', T(X.net === 'roads' ? 'net.roads.short' : 'net.all.short')) },
-      { list: top.map((i, k) => ({ id: 'top:' + i, n: k + 1, name: R.names[i], line: T('n.routes', R.NETS[netI()].deg[i]), note: X.jby === 'btw' ? '#' + (k + 1) : '',
+      { list: top.map((i, k) => ({ id: 'top:' + i, n: k + 1, name: placeName(i), line: T('n.routes', R.NETS[netI()].deg[i]), note: X.jby === 'btw' ? '#' + (k + 1) : '',
         act: () => { flyToNode(i); } })), max: { page: 8, xr: 6 } }]),
     ];
   },
@@ -382,15 +382,33 @@ const NAMES_SET = {
   ch: 0.42,            // a letter's width, in label heights
   stops: 6,            // the path's stops named beside its two ends (the best-joined, each name once)
 };
+// the place names in the headset, large, small or off (the owner's word, 14 December 2026: a button wherever names pop
+// up): the Names button under the story (drawMainFoot) and in explore's footer (drawFootX), e6_panels.js; each press the
+// next, kept on this device. Small scales every label (xrLabelH, e5_xr.js) and the thinning's boxes; off hides each but
+// the pointer's tip (labelFade). The page's labels are its own (the Places tab's Names slider)
+const NAMES_XR = { modes: ['large', 'small', 'off'], k: { large: 1, small: 0.55, off: 0 }, m: 'large' };
+try { const m = localStorage.getItem('romanRoadsNames'); if (NAMES_XR.modes.includes(m)) NAMES_XR.m = m; } catch (e) { /* storage blocked */ }
+const namesK = () => NAMES_XR.k[NAMES_XR.m];
+function namesNext() {
+  const M = NAMES_XR.modes;
+  NAMES_XR.m = M[(M.indexOf(NAMES_XR.m) + 1) % M.length];
+  try { localStorage.setItem('romanRoadsNames', NAMES_XR.m); } catch (e) { /* storage blocked */ }
+  LAB.t = 0;   // (thinned again at once, for the new size)
+}
 const LAB = { key: '', t: 0 };
 const RANKS = {};
-// the junctions of a network by a measure, best first, each name once (named ones only)
+// the great cities' junctions, each to its city's name (the only junctions shown: roads.js, earth_only)
+let CITY_AT = null;
+const cityAt = () => CITY_AT || (CITY_AT = new Map(RM().cities.map(c => [c.i, c.name])));
+// a junction's name as the labels give it: its great city's where it is one
+const placeName = i => cityAt().get(i) || RM().names[i];
+// the great cities' junctions of a network by a measure, best first, each name once
 function topPlaces(net, by, n) {
   const k = net + by;
   if (!RANKS[k]) {
-    const R = RM(), M = R.NETS[net], v = by === 'btw' ? M.btw : M.deg, seen = new Set();
-    RANKS[k] = [...Array(R.N).keys()].filter(i => R.names[i] && M.deg[i]).sort((a, b) => v[b] - v[a] || M.deg[b] - M.deg[a])
-      .filter(i => (seen.has(R.names[i]) ? false : (seen.add(R.names[i]), true)));
+    const R = RM(), M = R.NETS[net], v = by === 'btw' ? M.btw : M.deg, seen = new Set(), C = cityAt();
+    RANKS[k] = [...Array(R.N).keys()].filter(i => C.has(i) && M.deg[i]).sort((a, b) => v[b] - v[a] || M.deg[b] - M.deg[a])
+      .filter(i => (seen.has(placeName(i)) ? false : (seen.add(placeName(i)), true)));
   }
   return RANKS[k].slice(0, n);
 }
@@ -436,7 +454,7 @@ function labelsMake() {
       .slice(0, NAMES_SET.stops).forEach(i => { shown.delete(R.names[i]); add(i, `<b>${esc(R.names[i])}</b>`, 'amb', 'road', false); });
   }
   if (X.cities) { R.cities.forEach(c => { add(c.i, `<b>${esc(c.name)}</b>`, 'amb', 'node', true); LBL.extra[LBL.extra.length - 1].el.style.fontSize = CITY_STORY.px + 'px'; }); return; }
-  if (X.nodes) for (const i of topPlaces(netI(), X.jby, Math.round(X.names))) if (!shown.has(R.names[i])) add(i, `<b>${esc(R.names[i])}</b>`, '', 'node', false);
+  if (X.nodes) for (const i of topPlaces(netI(), X.jby, Math.round(X.names))) if (!shown.has(R.names[i])) add(i, `<b>${esc(placeName(i))}</b>`, '', 'node', false);
 }
 // which labels show: in order (the path's first, then by rank), each only where it covers none shown before it, as seen
 // from your eye (the page's camera, the headset's head), in the plane across your view of the Earth's middle
@@ -451,7 +469,7 @@ function labelsThin() {
   _lf.copy(c).multiplyScalar(-1 / cl); _lr.set(0, 1, 0).cross(_lf);
   if (_lr.lengthSq() < 1e-6) _lr.set(1, 0, 0);
   _lr.normalize(); _lu.copy(_lf).cross(_lr).normalize();
-  const h = XR.on ? NAMES_SET.xr : NAMES_SET.page / (0.5 * window.innerHeight) * Math.tan(GL.camera.fov * Math.PI / 360), boxes = [];
+  const h = XR.on ? NAMES_SET.xr * Math.max(0.1, namesK()) : NAMES_SET.page / (0.5 * window.innerHeight) * Math.tan(GL.camera.fov * Math.PI / 360), boxes = [];
   for (const L of LBL.extra) {
     const p = L.at();
     _lp.set(p[0] - c.x, p[1] - c.y, p[2] - c.z);
@@ -470,7 +488,7 @@ function labelsThin() {
 const _lfc = new THREE.Vector3(), _lfm = new THREE.Matrix4(), _lfp = new THREE.Vector3(), _lfInv = new Map();
 function labelFade(L, c) {
   if (!L) return _lfc.setFromMatrixPosition(GL.camera.matrixWorld).applyMatrix4(_lfm.copy(GL.world.matrixWorld).invert());
-  if (L.cull) return 0;
+  if (L.cull || (XR.on && !namesK())) return 0;   // (thinned out, or the headset's names off: NAMES_XR)
   const s = GL.sets[L.set];
   if (!s || !s.shows) return 1;
   let q = _lfInv.get(s);

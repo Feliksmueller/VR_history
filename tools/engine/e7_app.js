@@ -357,8 +357,13 @@ function pageIdle(now, dt) {
 const _pgc = new THREE.Color();
 //#part frame~2
 function frame(now, xrFrame) {
-  const dt = lastNow ? Math.min(0.1, Math.max(0, (now - lastNow) / 1000)) : 0;
-  lastNow = now;
+  // (14 December 2026) a headset's frame times its step by the page's own clock, never the XR frame's time: Chrome on a
+  // PC through Meta Horizon Link gave times that ran ahead of the real ones, so the story's clock ran several times too
+  // fast and so did everything timed by the step (the sticks). performance.now() is the clock the page's own frames use
+  // (a window frame's time is on it), so switching between them never jumps
+  const tn = xrFrame ? performance.now() : now;
+  const dt = lastNow ? Math.min(0.1, Math.max(0, (tn - lastNow) / 1000)) : 0;
+  lastNow = tn;
   const xr = XR.on && GL.renderer.xr.isPresenting;
   if (xr) xrBegin(xrFrame, dt);
   if (xrIdle(xr, dt)) return;   // (away from every station a second: only the rays, the quiet narration and the render)
@@ -416,8 +421,10 @@ const frameLow = (vn, ke) => { const lo = lowOf(X.scene, vn); EXV[10] += (lo[0] 
 // back nor shifted: the PET scanner's), frameLow(vn, ke) (more of explore's view eased: LOW, where the story has it) and
 // frameFloor(S) (passthrough: the story's own floor hidden)
 function frame(now, xrFrame) {
-  const dt = lastNow ? Math.min(0.1, Math.max(0, (now - lastNow) / 1000)) : 0;
-  lastNow = now;
+  // (14 December 2026) a headset's frame timed by the page's own clock, as frame~2 (above) says why
+  const tn = xrFrame ? performance.now() : now;
+  const dt = lastNow ? Math.min(0.1, Math.max(0, (tn - lastNow) / 1000)) : 0;
+  lastNow = tn;
   const xr = XR.on && GL.renderer.xr.isPresenting;
   if (xr) xrBegin(xrFrame, dt);
   if (xrIdle(xr, dt)) return;   // (away from every station a second: only the rays, the quiet narration and the render)

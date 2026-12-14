@@ -522,8 +522,11 @@ function startDrag(c) {
 // point stays under the ray near the poles too; without it the turn is the ray's angle (every other story)
 function dragGlobe(c, st) {
   const [az, el] = rayAngles(c);
+  // (14 December 2026, a globe story: a steadier start, 2.9° of the ray rather than 1.4°, so a click's wobble turns
+  // nothing, and the turn 0.6 of before: the globe followed the ray too eagerly. Every other story as before)
+  const glb = typeof XR_NEAREST === 'number' && XR_NEAREST > 0;
   if (!st.moved) {
-    if (Math.hypot(az - st.az0, el - st.el0) < 0.025) return;
+    if (Math.hypot(az - st.az0, el - st.el0) < (glb ? 0.05 : 0.025)) return;
     st.moved = true;
   }
   let da = az - st.az;
@@ -532,7 +535,7 @@ function dragGlobe(c, st) {
   st.az = az; st.el = el;
   if (APP.mode !== 'explore') return;
   orbit.to = null;
-  const kd = st.k / D2R;
+  const kd = st.k / D2R * (glb ? 0.6 : 1);
   orbit.cur[0] -= da * kd / (typeof XR_DRAG_LAT !== 'undefined' && XR_DRAG_LAT ? Math.max(0.3, Math.cos(orbit.cur[1] * D2R)) : 1);
   orbit.cur[1] = clamp(orbit.cur[1] - de * kd, -80, 80);
 }
@@ -1317,8 +1320,19 @@ function xrPoint(c, dt) {
   if (gp) {
     const ga = gp.axes, ax = ga.length >= 4 ? ga[2] : 0, ay = ga.length >= 4 ? ga[3] : 0;   // (the axes read once)
     if (APP.mode === 'explore' && !c.press && !c.grab && !xrWalking() && !(HOST.ships && HOST.ships.claims(c.src)) && xrSticks() && !XR.ctrls.some(stkCarry)) {
-      if (Math.abs(ay) > 0.2) { orbit.to = null; orbit.cur[2] = clamp(orbit.cur[2] * Math.exp(ay * dt * 1.5), xrMinD(), typeof XR_FARTHEST === 'number' ? XR_FARTHEST : 40); }
-      if (Math.abs(ax) > 0.2) { orbit.to = null; orbit.cur[0] -= ax * dt * 60; }
+      // (14 December 2026, a globe story: the stick past its dead zone as the square of its push, as the carrying sticks
+      // (holdDz), so a light push moves a little; the spin 20° a second at the nearest, faster as you zoom out (the
+      // surface sweeping by as fast to the eye), and the zoom slower: 60° a second at any distance swept half the Roman
+      // world by in a second. Every other story as before)
+      const glb = typeof XR_NEAREST === 'number' && XR_NEAREST > 0;
+      if (glb) {
+        const zy = holdDz(ay), zx = holdDz(ax);
+        if (zy) { orbit.to = null; orbit.cur[2] = clamp(orbit.cur[2] * Math.exp(zy * dt * 0.9), xrMinD(), typeof XR_FARTHEST === 'number' ? XR_FARTHEST : 40); }
+        if (zx) { orbit.to = null; orbit.cur[0] -= zx * dt * 20 * clamp(orbit.cur[2] / XR_NEAREST, 1, 3); }
+      } else {
+        if (Math.abs(ay) > 0.2) { orbit.to = null; orbit.cur[2] = clamp(orbit.cur[2] * Math.exp(ay * dt * 1.5), xrMinD(), typeof XR_FARTHEST === 'number' ? XR_FARTHEST : 40); }
+        if (Math.abs(ax) > 0.2) { orbit.to = null; orbit.cur[0] -= ax * dt * 60; }
+      }
     }
   }
   c.ray.scale.z = dist;
