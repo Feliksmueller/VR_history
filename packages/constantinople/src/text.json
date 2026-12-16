@@ -1,6 +1,8 @@
 {
   "about": "The story's words, each by its key in each of its languages: the build pastes them as TEXT and the story reads them by T('<key>') (tools/engine/SPEC.md, \"Translations as data (T1)\"; tools/packages/AUTHORING.md, section 15). ch.<key> is a chapter's name, tab.<key> a tab's, scene.<set> and scene.<set>.about a scene's name and words, lbl.* a label's words ({lbl.walls} in a timeline label), place.* a place's name (the set's labels), x.* a control's; {0}, {1} ... are the numbers the story fills in (from sets/data.js).",
-  "langs": ["en"],
+  "langs": [
+    "en"
+  ],
   "strings": {
     "ch.title": { "en": "Constantinople" },
     "ch.walls": { "en": "Land Walls" },
@@ -72,9 +74,16 @@
     "x.edge": { "en": "Link width" },
     "x.edgea": { "en": "Link opacity" },
     "x.netnames": { "en": "Names of the most linked" },
-    "net.sub.page": { "en": "The Byzantine elite of 1204–1453: who was related to, married, served, negotiated with, supported or fought whom. Click the Great Palace to open it; click a person to pick them out with their links. Colour gives the year a person is first recorded." },
+    "net.sub.page": { "en": "The Byzantine elite of 1204–1453: who was related to, married, served, negotiated with, supported or fought whom. Click a person to pick them out with their links. Colour gives the year a person is first recorded; the year slider shows the network as it stood up to a year." },
     "net.sub.xr": { "en": "The Byzantine elite, 1204–1453. Point at the Great Palace and pull the trigger to open it; point at a person to pick them out. Colour gives the year a person is first recorded." },
     "net.layout": { "en": "Layout" },
+    "net.show": { "en": "Show" },
+    "sec.about": { "en": "About" },
+    "sec.layout": { "en": "Layout" },
+    "sec.look": { "en": "Look" },
+    "sec.rels": { "en": "Relations" },
+    "sec.year": { "en": "Years" },
+    "sec.legend": { "en": "Colours" },
     "net.rels": { "en": "Relation" },
     "net.colour": { "en": "Year first recorded" },
     "net.earliest": { "en": "earliest" },
@@ -91,16 +100,18 @@
     "net.sec": { "en": "Secular" },
     "net.links": { "en": "Links" },
     "lay.web": { "en": "Web" },
-    "lay.time": { "en": "Through time" },
     "lay.relation": { "en": "By relation" },
     "lay.roles": { "en": "Roles (t-SNE)" },
-    "lay.sphere": { "en": "Sphere of years" },
+    "lay.springnd": { "en": "Spring {0}D → UMAP" },
     "rel.all": { "en": "All" },
     "rel.kinship": { "en": "Kinship" },
     "rel.marriage": { "en": "Marriage" },
     "rel.allegiance": { "en": "Allegiance" },
     "rel.diplomacy": { "en": "Diplomacy" },
     "rel.friendship": { "en": "Friendship & support" },
-    "rel.conflict": { "en": "Conflict" }
+    "rel.conflict": { "en": "Conflict" },
+    "x.year": { "en": "Up to year" },
+    "net.upto": { "en": "Up to {0}" },
+    "net.shown": { "en": "{0} people, {1} links" }
   }
 }

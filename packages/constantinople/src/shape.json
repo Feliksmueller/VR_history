@@ -1,6 +1,6 @@
 {
   "about": "The shape of this story's shared state (collab.state()), recorded by its build (tools/engine/story.mjs, the v rule): change it only together with COLLAB_V.",
-  "v": 2,
-  "fields": [["people","bool"], ["names","bool"], ["net","bool"], ["netLay","str"], ["netRel","str"], ["netCycle","bool"], ["netNode","num"], ["netNodeA","num"], ["netEdge","num"], ["netEdgeA","num"], ["netNames","bool"], ["netSel","int"]],
+  "v": 3,
+  "fields": [["people","bool"], ["names","bool"], ["net","bool"], ["netLay","str"], ["netRel","str"], ["netCycle","bool"], ["netNode","num"], ["netNodeA","num"], ["netEdge","num"], ["netEdgeA","num"], ["netNames","bool"], ["netYear","num"], ["netSel","int"]],
   "ctl": {"city":["view"]}
 }

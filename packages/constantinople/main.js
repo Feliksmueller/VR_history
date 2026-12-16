@@ -485,39 +485,44 @@ SETS.city.prep = function () {
   return L.left <= 0;
 };
 
-// Made by src/data/gen_elites.mjs from the Byzantine elite network (People and locations.xml): never edited by hand (run
-// the generator again). The people and links counted (each relation's links), the years they are recorded, the layouts in
-// data/elites.json's order, the largest connected part, the people with no link, the person with the most links, and the
-// size of data/elites.json.
-const ELITES_META = {"people":2243,"links":5304,"rels":[{"key":"kinship","name":"Kinship","links":1609},{"key":"marriage","name":"Marriage","links":187},{"key":"allegiance","name":"Allegiance","links":1300},{"key":"diplomacy","name":"Diplomacy","links":519},{"key":"friendship","name":"Friendship and Support","links":1112},{"key":"conflict","name":"Conflict","links":577}],"years":[1204,1439],"layouts":["web","time","relation","roles","sphere"],"largest":2214,"alone":9,"hub":{"name":"Palaiologos Andronikos II.","links":482},"bytes":481568};
+// Made by src/data/elites_prep.ipynb (elites_prep.py) from the Byzantine elite network (People and locations.xml):
+// never edited by hand (run the notebook again). The people and links counted (each relation's links), the years
+// they are recorded, the layouts in data/elites.json's order, the dimensions the sweep chose for the UMAP layout,
+// the largest connected part, the people with no link, the person with the most links, and the size of
+// data/elites.json.
+const ELITES_META = {"people":2243,"links":5304,"rels":[{"key":"kinship","name":"Kinship","links":1609},{"key":"marriage","name":"Marriage","links":187},{"key":"allegiance","name":"Allegiance","links":1300},{"key":"diplomacy","name":"Diplomacy","links":519},{"key":"friendship","name":"Friendship and Support","links":1112},{"key":"conflict","name":"Conflict","links":577}],"years":[1204,1439],"layouts":["web","relation","roles","springnd"],"dims":{"springnd":5},"largest":2214,"alone":9,"hub":{"name":"Palaiologos Andronikos II.","links":482},"bytes":452137};
+if (typeof module !== 'undefined') module.exports = ELITES_META;
 
 // The elite network: the Byzantine elite of 1204 to 1439 (2,243 people, their 5,304 links in six relations), hung over
 // the city when the Great Palace is clicked (explore mode: engine/e4_explore.js opens it, the city shrinks: city_net).
-// Its data, made by src/data/gen_elites.mjs, comes from data/elites.json in the load's steps (SETS.elites.prep): the
-// people, the links and five layouts worked out ahead (web, time, relation, roles, sphere; ELITES_META.layouts).
-//   - a person is a round disc facing you, coloured by the year they are first recorded (the notebooks' plasma ramp,
-//     by rank among the years, so every stretch of time gets its share of colours), as large as their links ask
-//   - a link is a ribbon facing you, coloured and drawn by its relation (ELITES_REL): Allegiance tapers from the one who
-//     owes it to the one owed (its direction), Diplomacy is dashed, Conflict dotted, the others solid
-//   - the params say everything (seeking, a shared room): elites_l0 ... l4 the layouts' weights (several at once while
+// Its data, made by src/data/elites_prep.ipynb, comes from data/elites.json in the load's steps (SETS.elites.prep): the
+// people, the links and four layouts worked out ahead (web, relation, roles, springnd; ELITES_META.layouts).
+//   - a person is a round disc facing you, coloured by the year they are first recorded (a calm ramp from slate blue
+//     through sea green to sand, by rank among the years, so every stretch of time gets its share of colours), as large
+//     as their links ask
+//   - a link is a solid ribbon facing you, coloured by its relation (ELITES_REL): Allegiance tapers from the one who owes
+//     it to the one owed (its direction)
+//   - up to a year (elites_year): the people first recorded later, and their links, fade out (on the graphics card: a
+//     year a vertex, the year a uniform), so the network can be followed as it grows
+//   - the params say everything (seeking, a shared room): elites_l0 ... l3 the layouts' weights (several at once while
 //     one glides into another), elites_w0 ... w5 the relations' (0 hidden, faint, 1 shown), sizes and opacities, the
-//     person selected (elites_sel, -1 none: their links and neighbours lit, the rest dimmed)
+//     year, the person selected (elites_sel, -1 none: their links and neighbours lit, the rest dimmed)
 // Positions and highlights are worked out again only when those params change (a layout gliding, a relation fading),
 // into arrays made once; nothing is made a frame.
 // the network's middle and radius in set units: over the city (which city_net shrinks below it)
 const ELITES_AT = { c: [0, 0.98, 0], r: 0.8 };
-// the relations, in data/elites.json's order: their colour, taper (1: wide at the source, narrow at the target) and dash
-// (the period in set units, 0 solid; the share of it drawn)
+// the relations, in data/elites.json's order: their colour and taper (1: wide at the source, narrow at the target)
 const ELITES_REL = [
-  { key: 'kinship', col: '#9b6fd6', taper: 0, dash: 0, on: 1 },
-  { key: 'marriage', col: '#e0509f', taper: 0, dash: 0, on: 1 },
-  { key: 'allegiance', col: '#e0a028', taper: 1, dash: 0, on: 1 },
-  { key: 'diplomacy', col: '#2f62e0', taper: 0, dash: 0.03, on: 0.6 },
-  { key: 'friendship', col: '#3cae5a', taper: 0, dash: 0, on: 1 },
-  { key: 'conflict', col: '#dc1e2d', taper: 0, dash: 0.012, on: 0.5 },
+  { key: 'kinship', col: '#9b6fd6', taper: 0 },
+  { key: 'marriage', col: '#e0509f', taper: 0 },
+  { key: 'allegiance', col: '#e0a028', taper: 1 },
+  { key: 'diplomacy', col: '#2f62e0', taper: 0 },
+  { key: 'friendship', col: '#3cae5a', taper: 0 },
+  { key: 'conflict', col: '#dc1e2d', taper: 0 },
 ];
-// the year ramp (matplotlib's plasma at nine stops), 0 the earliest to 1 the latest
-const ELITES_RAMP = [[13, 8, 135], [75, 3, 161], [125, 3, 168], [168, 34, 150], [203, 70, 121], [229, 107, 93], [248, 148, 65], [253, 195, 40], [240, 249, 33]];
+// the year ramp, 0 the earliest to 1 the latest: slate blue, steel blue, sea green, sage, pale olive, sand, clay; all of
+// them light enough to stand out on the dark sky, rising in lightness (the notebook's previews use the same, RAMP)
+const ELITES_RAMP = [[90, 116, 168], [90, 143, 184], [95, 166, 179], [116, 184, 165], [156, 200, 154], [198, 209, 151], [227, 199, 143], [224, 163, 127]];
 function elitesRamp(q, out) {
   const x = Math.max(0, Math.min(1, q)) * (ELITES_RAMP.length - 1), i = Math.min(ELITES_RAMP.length - 2, Math.floor(x)), f = x - i, a = ELITES_RAMP[i], b = ELITES_RAMP[i + 1];
   for (let c = 0; c < 3; c++) out[c] = (a[c] + (b[c] - a[c]) * f) / 255;
@@ -531,16 +536,12 @@ SETS.elites = function (K) {
   const set = K.newSet('elites');
   const D = ELITES_LOAD.data, R = ELITES_AT.r, C = ELITES_AT.c;
   const NL = ELITES_META.layouts.length, NR = ELITES_REL.length, HUBS = 10;
-  const params = { elites_a: 0, elites_node: 1, elites_nodea: 1, elites_edge: 1, elites_edgea: 0.55, elites_names: 1, elites_sel: -1 };
+  const params = { elites_a: 0, elites_node: 1, elites_nodea: 1, elites_edge: 1, elites_edgea: 0.55, elites_names: 1, elites_sel: -1, elites_year: ELITES_META.years[1] };
   for (let l = 0; l < NL; l++) params['elites_l' + l] = l === 0 ? 1 : 0;
   for (let r = 0; r < NR; r++) params['elites_w' + r] = 1;
   const hubAt = Array.from({ length: HUBS }, () => [C[0], C[1], C[2]]), selAt = [C[0], C[1], C[2]];
   const anchors = { centre: C.slice(), sel: selAt };
   hubAt.forEach((a, i) => { anchors['hub' + i] = a; });
-  // the years' marks beside the time layout's column (its height: 1.6 of the radius for the years recorded)
-  const [Y0, Y1] = ELITES_META.years, TICKS = [1250, 1300, 1350, 1400];
-  const tickY = y => C[1] + ((y - Y0) / Math.max(1, Y1 - Y0) - 0.5) * 1.6 * R;
-  TICKS.forEach(y => { anchors['y' + y] = [C[0] + 0.86 * R, tickY(y), C[2]]; });
   const empty = { params, anchors, update() {}, labels: [], cam: { default: [-20, 12, 3.3, C[0], C[1], C[2]] }, api: () => null };
   if (!D) return Object.assign(set, empty);
 
@@ -563,12 +564,14 @@ SETS.elites = function (K) {
   { const fill = linkStart.slice(0, N); for (let e = 0; e < E; e++) { linkList[fill[ED[e * 3]]++] = e; linkList[fill[ED[e * 3 + 1]]++] = e; } }
 
   // ---- the discs: four corners a person, their middle where the layouts put it (written again when they change)
-  const nPos = new Float32Array(N * 12), nCorner = new Float32Array(N * 8), nCol = new Float32Array(N * 12), nSize = new Float32Array(N * 4), nVis = new Float32Array(N * 4), nId = new Float32Array(N * 4);
+  const nPos = new Float32Array(N * 12), nCorner = new Float32Array(N * 8), nCol = new Float32Array(N * 12), nSize = new Float32Array(N * 4), nVis = new Float32Array(N * 4), nId = new Float32Array(N * 4), nYr = new Float32Array(N * 4);
   const nIdx = new Uint32Array(N * 6), CORN = [-1, -1, 1, -1, 1, 1, -1, 1], rgb = [0, 0, 0];
+  // the year shown up to (elites_year), one uniform both materials share: what is later fades out over three years
+  const uYear = { value: ELITES_META.years[1] }, BY = D.people.begin;
   for (let i = 0; i < N; i++) {
     elitesRamp(yq[i], rgb);
     const s = 0.0045 * (1 + Math.log2(1 + deg[i]) * 0.55);
-    for (let v = 0; v < 4; v++) { const o = i * 4 + v; nCorner[o * 2] = CORN[v * 2]; nCorner[o * 2 + 1] = CORN[v * 2 + 1]; nCol.set(rgb, o * 3); nSize[o] = s; nVis[o] = 1; nId[o] = i; }
+    for (let v = 0; v < 4; v++) { const o = i * 4 + v; nCorner[o * 2] = CORN[v * 2]; nCorner[o * 2 + 1] = CORN[v * 2 + 1]; nCol.set(rgb, o * 3); nSize[o] = s; nVis[o] = 1; nId[o] = i; nYr[o] = BY[i]; }
     nIdx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
   }
   const ng = new THREE.BufferGeometry();
@@ -576,20 +579,22 @@ SETS.elites = function (K) {
   nPosA.setUsage(THREE.DynamicDrawUsage); nVisA.setUsage(THREE.DynamicDrawUsage);
   ng.setAttribute('position', nPosA); ng.setAttribute('corner', new THREE.BufferAttribute(nCorner, 2)); ng.setAttribute('col', new THREE.BufferAttribute(nCol, 3));
   ng.setAttribute('size', new THREE.BufferAttribute(nSize, 1)); ng.setAttribute('vis', nVisA); ng.setAttribute('nid', new THREE.BufferAttribute(nId, 1));
+  ng.setAttribute('yr', new THREE.BufferAttribute(nYr, 1));
   ng.setIndex(new THREE.BufferAttribute(nIdx, 1));
   ng.boundingSphere = new THREE.Sphere(new THREE.Vector3(C[0], C[1], C[2]), R * 2.2);
   const nMat = new THREE.ShaderMaterial({
-    uniforms: { uA: set.uA, uSize: { value: 1 }, uAlpha: { value: 1 }, uSel: { value: -1 } },
+    uniforms: { uA: set.uA, uSize: { value: 1 }, uAlpha: { value: 1 }, uSel: { value: -1 }, uYear },
     transparent: true, depthWrite: true,
     vertexShader: `
-uniform float uSize, uSel; attribute vec2 corner; attribute vec3 col; attribute float size, vis, nid;
+uniform float uSize, uSel, uYear; attribute vec2 corner; attribute vec3 col; attribute float size, vis, nid, yr;
 varying vec2 vC; varying vec3 vCol; varying float vVis;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float sc = length(modelViewMatrix[0].xyz), big = (uSel >= 0.0 && abs(nid - uSel) < 0.5) ? 2.2 : 1.0;
-  mv.xy += corner * size * uSize * sc * big * (vis < 0.01 ? 0.0 : 1.0);
+  float v = vis * clamp((uYear - yr) / 3.0 + 1.0, 0.0, 1.0);
+  mv.xy += corner * size * uSize * sc * big * (v < 0.01 ? 0.0 : 1.0);
   gl_Position = projectionMatrix * mv;
-  vC = corner; vCol = col; vVis = vis;
+  vC = corner; vCol = col; vVis = v;
 }`,
     fragmentShader: `
 uniform float uA, uAlpha; varying vec2 vC; varying vec3 vCol; varying float vVis;
@@ -610,28 +615,28 @@ void main() {
   set.group.add(nodes);
 
   // ---- the links: a ribbon a link, four corners (two at each end), facing you; its relation's colour and style
-  const ePA = new Float32Array(E * 12), ePB = new Float32Array(E * 12), eQ = new Float32Array(E * 8), eRel = new Float32Array(E * 4), eVis = new Float32Array(E * 4);
+  const ePA = new Float32Array(E * 12), ePB = new Float32Array(E * 12), eQ = new Float32Array(E * 8), eRel = new Float32Array(E * 4), eVis = new Float32Array(E * 4), eYr = new Float32Array(E * 4);
   const eIdx = new Uint32Array(E * 6), EQ = [0, -1, 0, 1, 1, 1, 1, -1];
   for (let e = 0; e < E; e++) {
-    for (let v = 0; v < 4; v++) { const o = e * 4 + v; eQ[o * 2] = EQ[v * 2]; eQ[o * 2 + 1] = EQ[v * 2 + 1]; eRel[o] = ED[e * 3 + 2]; eVis[o] = 1; }
+    const y = Math.max(BY[ED[e * 3]], BY[ED[e * 3 + 1]]);   // (a link is there once both its people are)
+    for (let v = 0; v < 4; v++) { const o = e * 4 + v; eQ[o * 2] = EQ[v * 2]; eQ[o * 2 + 1] = EQ[v * 2 + 1]; eRel[o] = ED[e * 3 + 2]; eVis[o] = 1; eYr[o] = y; }
     eIdx.set([e * 4, e * 4 + 1, e * 4 + 2, e * 4, e * 4 + 2, e * 4 + 3], e * 6);
   }
   const eg = new THREE.BufferGeometry();
   const ePAA = new THREE.BufferAttribute(ePA, 3), ePBA = new THREE.BufferAttribute(ePB, 3), eVisA = new THREE.BufferAttribute(eVis, 1);
   for (const a of [ePAA, ePBA, eVisA]) a.setUsage(THREE.DynamicDrawUsage);
   eg.setAttribute('position', ePAA); eg.setAttribute('pb', ePBA); eg.setAttribute('q', new THREE.BufferAttribute(eQ, 2));
-  eg.setAttribute('rel', new THREE.BufferAttribute(eRel, 1)); eg.setAttribute('vis', eVisA);
+  eg.setAttribute('rel', new THREE.BufferAttribute(eRel, 1)); eg.setAttribute('vis', eVisA); eg.setAttribute('yr', new THREE.BufferAttribute(eYr, 1));
   eg.setIndex(new THREE.BufferAttribute(eIdx, 1));
   eg.boundingSphere = new THREE.Sphere(new THREE.Vector3(C[0], C[1], C[2]), R * 2.2);
   const relCol = ELITES_REL.map(r => new THREE.Color(r.col)), RN = String(NR);
   const eMat = new THREE.ShaderMaterial({
-    uniforms: { uA: set.uA, uW: { value: 1 }, uAlpha: { value: 0.55 }, uCol: { value: relCol },
-      uTaper: { value: ELITES_REL.map(r => r.taper) }, uDash: { value: ELITES_REL.map(r => r.dash) }, uOn: { value: ELITES_REL.map(r => r.on) } },
+    uniforms: { uA: set.uA, uW: { value: 1 }, uAlpha: { value: 0.55 }, uCol: { value: relCol }, uTaper: { value: ELITES_REL.map(r => r.taper) }, uYear },
     transparent: true, depthWrite: false, side: THREE.DoubleSide,   // (a ribbon's corners turn either way: both faces)
     vertexShader: `
-uniform float uW; uniform vec3 uCol[${RN}]; uniform float uTaper[${RN}], uDash[${RN}], uOn[${RN}];
-attribute vec3 pb; attribute vec2 q; attribute float rel, vis;
-varying vec3 vCol; varying float vVis, vAlong, vSide, vDash, vOn;
+uniform float uW, uYear; uniform vec3 uCol[${RN}]; uniform float uTaper[${RN}];
+attribute vec3 pb; attribute vec2 q; attribute float rel, vis, yr;
+varying vec3 vCol; varying float vVis, vSide;
 void main() {
   int r = int(rel + 0.5);
   vec3 a = (modelViewMatrix * vec4(position, 1.0)).xyz, b = (modelViewMatrix * vec4(pb, 1.0)).xyz;
@@ -641,14 +646,14 @@ void main() {
   // (a link's width in set units, but never under about a pixel: 0.0016 of the view's height at its depth)
   float sc = length(modelViewMatrix[0].xyz), w = 0.0024 * uW * sc * mix(1.0, mix(2.2, 0.35, q.x), uTaper[r]);
   w = max(w, 0.0016 * uW * -p.z / projectionMatrix[1][1]);
-  p += side * w * q.y * (vis < 0.005 ? 0.0 : 1.0);
+  float v = vis * clamp((uYear - yr) / 3.0 + 1.0, 0.0, 1.0);
+  p += side * w * q.y * (v < 0.005 ? 0.0 : 1.0);
   gl_Position = projectionMatrix * vec4(p, 1.0);
-  vCol = uCol[r]; vVis = vis; vSide = q.y; vAlong = q.x * length(d) / sc; vDash = uDash[r]; vOn = uOn[r];
+  vCol = uCol[r]; vVis = v; vSide = q.y;
 }`,
     fragmentShader: `
-uniform float uA, uAlpha; varying vec3 vCol; varying float vVis, vAlong, vSide, vDash, vOn;
+uniform float uA, uAlpha; varying vec3 vCol; varying float vVis, vSide;
 void main() {
-  if (vDash > 0.0 && fract(vAlong / vDash) > vOn) discard;
   float a = uA * uAlpha * vVis * (1.0 - smoothstep(0.7, 1.0, abs(vSide)));
   if (a < 0.004) discard;
   gl_FragColor = vec4(vCol, a);
@@ -701,9 +706,9 @@ void main() {
   const P = D.people, name = i => P.latin[i];
   const hubLabel = h => () => [name(hubs[h]), ''];
   let selNow = -1;
-  const labels = hubs.map((_, h) => ({ text: hubLabel(h), at: 'hub' + h, cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_names, 0, 1) * (S.elites_sel >= 0 ? 0.3 : 1) }))
-    .concat(TICKS.map(y => ({ text: () => [String(y), ''], at: 'y' + y, alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_l1, 0, 1) })))
-    .concat([{ text: () => (selNow >= 0 ? [name(selNow), P.begin[selNow] + (P.end[selNow] > P.begin[selNow] ? '–' + P.end[selNow] : '')] : ['', '']), at: 'sel', cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * (S.elites_sel >= 0 ? 1 : 0) }]);
+  const fadeOf = (S, i) => clamp((S.elites_year - BY[i]) / 3 + 1, 0, 1);   // (a person's fade by the year, as the shaders')
+  const labels = hubs.map((_, h) => ({ text: hubLabel(h), at: 'hub' + h, cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_names, 0, 1) * (S.elites_sel >= 0 ? 0.3 : 1) * fadeOf(S, hubs[h]) }))
+    .concat([{ text: () => (selNow >= 0 ? [name(selNow), P.begin[selNow] + (P.end[selNow] > P.begin[selNow] ? '–' + P.end[selNow] : '')] : ['', '']), at: 'sel', cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * (S.elites_sel >= 0 && S.elites_sel < N ? fadeOf(S, Math.round(S.elites_sel)) : 0) }]);
 
   return Object.assign(set, {
     params,
@@ -721,6 +726,7 @@ void main() {
       nMat.uniforms.uSel.value = sel;
       eMat.uniforms.uW.value = Math.max(0.05, S.elites_edge);
       eMat.uniforms.uAlpha.value = clamp(S.elites_edgea, 0, 1);
+      uYear.value = S.elites_year;
     },
     anchors,
     labels,
@@ -737,7 +743,7 @@ void main() {
         const dl = Math.hypot(d[0], d[1], d[2]), dx = d[0] / dl, dy = d[1] / dl, dz = d[2] / dl, us = nMat.uniforms.uSize.value;
         let best = -1, bt = Infinity;
         for (let i = 0; i < N; i++) {
-          if (nodeW[i] < 0.2) continue;
+          if (nodeW[i] < 0.2 || BY[i] > uYear.value) continue;
           const px = cur[i * 3] - o[0], py = cur[i * 3 + 1] - o[1], pz = cur[i * 3 + 2] - o[2], t = px * dx + py * dy + pz * dz;
           if (t <= 0) continue;
           const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t, reach = Math.max(nSize[i * 4] * us * 1.3, 0.004 + t * 0.004);
@@ -754,6 +760,13 @@ void main() {
       },
       // the year ramp's legend: [year, colour] at five points of it
       legend: () => [0, 0.25, 0.5, 0.75, 1].map(q => [yearAtQ(q), elitesHex(q)]),
+      // the people and links there up to a year (a link: once both its people are), for the panel: [people, links]
+      upTo(y) {
+        let p = 0, l = 0;
+        for (let i = 0; i < N; i++) if (BY[i] <= y) p++;
+        for (let e = 0; e < E; e++) if (BY[ED[e * 3]] <= y && BY[ED[e * 3 + 1]] <= y) l++;
+        return [p, l];
+      },
       // whether the network is out (its fade)
       shown: () => set.uA.value > 0.3,
     }),
@@ -776,7 +789,7 @@ const TIMELINE = {"v":1,"chapters":[{"key":"title","name":"Constantinople","a":0
 
 // ================================================================= TEXT ==
 // the story's words by key and language: src/text.json, pasted by the build (tools/engine/SPEC.md, "Translations as data (T1)")
-const TEXT = {"langs":["en"],"strings":{"ch.title":{"en":"Constantinople"},"ch.walls":{"en":"Land Walls"},"ch.water":{"en":"Water"},"ch.fora":{"en":"Fora"},"ch.races":{"en":"Hippodrome"},"ch.sophia":{"en":"Hagia Sophia"},"ch.city":{"en":"The city"},"title.lede":{"en":"The capital of the Eastern Roman Empire, as a 3D model to fly over and walk through"},"title.found":{"en":"Emperor Constantine built it on the site of old Byzantium. He dedicated it as the empire's new capital in {0}."},"title.site":{"en":"It stands on a point of land between the Golden Horn, the Bosporus and the Sea of Marmara. Only the west side is open to land."},"title.people":{"en":"{0} figures walk its streets, squares and walls in this model."},"title.credits":{"en":"The buildings come from a 3D model of the city. The landscape, the sea and the people are made for this story."},"walls.title":{"en":"The Land Walls"},"walls.built":{"en":"Emperor Theodosius II closed the open west side. The inner wall was finished in {0}."},"walls.towers":{"en":"A moat, an outer wall and an inner wall with {0} towers ran about {1} km from sea to sea."},"walls.held":{"en":"No army broke through them for a thousand years, until the Ottoman siege of {0}."},"walls.guards":{"en":"{0} guards pace the wall walks."},"water.title":{"en":"Water for the city"},"water.springs":{"en":"The city had few springs of its own. Its water came in channels from the hills of Thrace, to the west."},"water.built":{"en":"The Aqueduct of Valens, finished in {0}, carried it on arches across the valley between two of the city's hills."},"water.cisterns":{"en":"Cisterns, great vaulted tanks under the streets, stored it for summer and for sieges."},"fora.title":{"en":"The fora"},"fora.mese":{"en":"A forum is a public square. The Mese, the main street, ran from the walls through a chain of them."},"fora.constantine":{"en":"The Forum of Constantine was round, with a column of purple stone in the middle, a statue of the emperor on top."},"fora.theodosius":{"en":"The Forum of Theodosius further west was dedicated in {0}."},"fora.stalls":{"en":"Here {0} market stalls and {1} merchants trade in the squares."},"races.title":{"en":"The Hippodrome"},"races.crowd":{"en":"The city's race track. Perhaps {0} people could watch the chariot races here."},"races.teams":{"en":"{0} chariots race round the long middle barrier, each pulled by four horses: {1} horses in all."},"races.nika":{"en":"The fans backed teams, the Blues and the Greens. In {0} their riot, the Nika riot, nearly toppled Emperor Justinian and burned much of the city."},"sophia.title":{"en":"Hagia Sophia and the Great Palace"},"sophia.built":{"en":"Justinian rebuilt the burned church of Holy Wisdom, Hagia Sophia. It was dedicated in {0}."},"sophia.dome":{"en":"Its dome spans about {0} m. For centuries no church in the world was larger."},"sophia.palace":{"en":"Beside it lay the Augusteion square and the Great Palace, the emperors' home, which stretched down to the sea."},"city.title":{"en":"The whole city"},"city.apostles":{"en":"The Church of the Holy Apostles was where the emperors were buried, from Constantine on."},"city.people":{"en":"At its height, in the 6th century, perhaps {0} people lived within the walls."},"city.explore":{"en":"Now explore: fly over the city, or choose a place to look at."},"city.go":{"en":"Explore"},"lbl.walls":{"en":"<b>Land Walls</b>"},"lbl.aqueduct":{"en":"<b>Aqueduct of Valens</b>"},"lbl.constantine":{"en":"<b>Forum of Constantine</b>"},"lbl.theodosius":{"en":"<b>Forum of Theodosius</b>"},"lbl.hippodrome":{"en":"<b>Hippodrome</b>"},"lbl.sophia":{"en":"<b>Hagia Sophia</b>"},"lbl.palace":{"en":"<b>Great Palace</b>"},"lbl.augusteion":{"en":"<b>Augusteion</b>"},"lbl.apostles":{"en":"<b>Holy Apostles</b>"},"place.sophia":{"en":"Hagia Sophia"},"place.hippodrome":{"en":"Hippodrome"},"place.palace":{"en":"Great Palace"},"place.augusteion":{"en":"Augusteion"},"place.constantine":{"en":"Forum of Constantine"},"place.theodosius":{"en":"Forum of Theodosius"},"place.apostles":{"en":"Church of the Holy Apostles"},"place.aqueduct":{"en":"Aqueduct of Valens"},"place.walls":{"en":"Land Walls"},"tab.scenes":{"en":"City"},"scene.city":{"en":"Constantinople"},"scene.city.about":{"en":"The Byzantine capital on its point of land. Choose a view, or fly round it yourself. To walk its streets, double-click a place (in a headset: point at it and pull the trigger). Walk with the arrow keys or W A S D (Shift runs), or drag with the right mouse button; in a headset, with the thumbstick."},"x.people":{"en":"People"},"x.names":{"en":"Names"},"tab.network":{"en":"Elites"},"x.net":{"en":"Elite network"},"x.cycle":{"en":"Phase through the relations"},"x.node":{"en":"Node size"},"x.nodea":{"en":"Node opacity"},"x.edge":{"en":"Link width"},"x.edgea":{"en":"Link opacity"},"x.netnames":{"en":"Names of the most linked"},"net.sub.page":{"en":"The Byzantine elite of 1204–1453: who was related to, married, served, negotiated with, supported or fought whom. Click the Great Palace to open it; click a person to pick them out with their links. Colour gives the year a person is first recorded."},"net.sub.xr":{"en":"The Byzantine elite, 1204–1453. Point at the Great Palace and pull the trigger to open it; point at a person to pick them out. Colour gives the year a person is first recorded."},"net.layout":{"en":"Layout"},"net.rels":{"en":"Relation"},"net.colour":{"en":"Year first recorded"},"net.earliest":{"en":"earliest"},"net.latest":{"en":"latest"},"net.clear":{"en":"Clear selection"},"net.open":{"en":"click: the elite network"},"net.nlinks":{"en":"{0} links"},"net.years":{"en":"Recorded"},"net.greek":{"en":"Name"},"net.rank":{"en":"Rank"},"net.fn":{"en":"Office"},"net.church":{"en":"Sphere"},"net.eccl":{"en":"Church"},"net.sec":{"en":"Secular"},"net.links":{"en":"Links"},"lay.web":{"en":"Web"},"lay.time":{"en":"Through time"},"lay.relation":{"en":"By relation"},"lay.roles":{"en":"Roles (t-SNE)"},"lay.sphere":{"en":"Sphere of years"},"rel.all":{"en":"All"},"rel.kinship":{"en":"Kinship"},"rel.marriage":{"en":"Marriage"},"rel.allegiance":{"en":"Allegiance"},"rel.diplomacy":{"en":"Diplomacy"},"rel.friendship":{"en":"Friendship & support"},"rel.conflict":{"en":"Conflict"}}};
+const TEXT = {"langs":["en"],"strings":{"ch.title":{"en":"Constantinople"},"ch.walls":{"en":"Land Walls"},"ch.water":{"en":"Water"},"ch.fora":{"en":"Fora"},"ch.races":{"en":"Hippodrome"},"ch.sophia":{"en":"Hagia Sophia"},"ch.city":{"en":"The city"},"title.lede":{"en":"The capital of the Eastern Roman Empire, as a 3D model to fly over and walk through"},"title.found":{"en":"Emperor Constantine built it on the site of old Byzantium. He dedicated it as the empire's new capital in {0}."},"title.site":{"en":"It stands on a point of land between the Golden Horn, the Bosporus and the Sea of Marmara. Only the west side is open to land."},"title.people":{"en":"{0} figures walk its streets, squares and walls in this model."},"title.credits":{"en":"The buildings come from a 3D model of the city. The landscape, the sea and the people are made for this story."},"walls.title":{"en":"The Land Walls"},"walls.built":{"en":"Emperor Theodosius II closed the open west side. The inner wall was finished in {0}."},"walls.towers":{"en":"A moat, an outer wall and an inner wall with {0} towers ran about {1} km from sea to sea."},"walls.held":{"en":"No army broke through them for a thousand years, until the Ottoman siege of {0}."},"walls.guards":{"en":"{0} guards pace the wall walks."},"water.title":{"en":"Water for the city"},"water.springs":{"en":"The city had few springs of its own. Its water came in channels from the hills of Thrace, to the west."},"water.built":{"en":"The Aqueduct of Valens, finished in {0}, carried it on arches across the valley between two of the city's hills."},"water.cisterns":{"en":"Cisterns, great vaulted tanks under the streets, stored it for summer and for sieges."},"fora.title":{"en":"The fora"},"fora.mese":{"en":"A forum is a public square. The Mese, the main street, ran from the walls through a chain of them."},"fora.constantine":{"en":"The Forum of Constantine was round, with a column of purple stone in the middle, a statue of the emperor on top."},"fora.theodosius":{"en":"The Forum of Theodosius further west was dedicated in {0}."},"fora.stalls":{"en":"Here {0} market stalls and {1} merchants trade in the squares."},"races.title":{"en":"The Hippodrome"},"races.crowd":{"en":"The city's race track. Perhaps {0} people could watch the chariot races here."},"races.teams":{"en":"{0} chariots race round the long middle barrier, each pulled by four horses: {1} horses in all."},"races.nika":{"en":"The fans backed teams, the Blues and the Greens. In {0} their riot, the Nika riot, nearly toppled Emperor Justinian and burned much of the city."},"sophia.title":{"en":"Hagia Sophia and the Great Palace"},"sophia.built":{"en":"Justinian rebuilt the burned church of Holy Wisdom, Hagia Sophia. It was dedicated in {0}."},"sophia.dome":{"en":"Its dome spans about {0} m. For centuries no church in the world was larger."},"sophia.palace":{"en":"Beside it lay the Augusteion square and the Great Palace, the emperors' home, which stretched down to the sea."},"city.title":{"en":"The whole city"},"city.apostles":{"en":"The Church of the Holy Apostles was where the emperors were buried, from Constantine on."},"city.people":{"en":"At its height, in the 6th century, perhaps {0} people lived within the walls."},"city.explore":{"en":"Now explore: fly over the city, or choose a place to look at."},"city.go":{"en":"Explore"},"lbl.walls":{"en":"<b>Land Walls</b>"},"lbl.aqueduct":{"en":"<b>Aqueduct of Valens</b>"},"lbl.constantine":{"en":"<b>Forum of Constantine</b>"},"lbl.theodosius":{"en":"<b>Forum of Theodosius</b>"},"lbl.hippodrome":{"en":"<b>Hippodrome</b>"},"lbl.sophia":{"en":"<b>Hagia Sophia</b>"},"lbl.palace":{"en":"<b>Great Palace</b>"},"lbl.augusteion":{"en":"<b>Augusteion</b>"},"lbl.apostles":{"en":"<b>Holy Apostles</b>"},"place.sophia":{"en":"Hagia Sophia"},"place.hippodrome":{"en":"Hippodrome"},"place.palace":{"en":"Great Palace"},"place.augusteion":{"en":"Augusteion"},"place.constantine":{"en":"Forum of Constantine"},"place.theodosius":{"en":"Forum of Theodosius"},"place.apostles":{"en":"Church of the Holy Apostles"},"place.aqueduct":{"en":"Aqueduct of Valens"},"place.walls":{"en":"Land Walls"},"tab.scenes":{"en":"City"},"scene.city":{"en":"Constantinople"},"scene.city.about":{"en":"The Byzantine capital on its point of land. Choose a view, or fly round it yourself. To walk its streets, double-click a place (in a headset: point at it and pull the trigger). Walk with the arrow keys or W A S D (Shift runs), or drag with the right mouse button; in a headset, with the thumbstick."},"x.people":{"en":"People"},"x.names":{"en":"Names"},"tab.network":{"en":"Elites"},"x.net":{"en":"Elite network"},"x.cycle":{"en":"Phase through the relations"},"x.node":{"en":"Node size"},"x.nodea":{"en":"Node opacity"},"x.edge":{"en":"Link width"},"x.edgea":{"en":"Link opacity"},"x.netnames":{"en":"Names of the most linked"},"net.sub.page":{"en":"The Byzantine elite of 1204–1453: who was related to, married, served, negotiated with, supported or fought whom. Click a person to pick them out with their links. Colour gives the year a person is first recorded; the year slider shows the network as it stood up to a year."},"net.sub.xr":{"en":"The Byzantine elite, 1204–1453. Point at the Great Palace and pull the trigger to open it; point at a person to pick them out. Colour gives the year a person is first recorded."},"net.layout":{"en":"Layout"},"net.show":{"en":"Show"},"sec.about":{"en":"About"},"sec.layout":{"en":"Layout"},"sec.look":{"en":"Look"},"sec.rels":{"en":"Relations"},"sec.year":{"en":"Years"},"sec.legend":{"en":"Colours"},"net.rels":{"en":"Relation"},"net.colour":{"en":"Year first recorded"},"net.earliest":{"en":"earliest"},"net.latest":{"en":"latest"},"net.clear":{"en":"Clear selection"},"net.open":{"en":"click: the elite network"},"net.nlinks":{"en":"{0} links"},"net.years":{"en":"Recorded"},"net.greek":{"en":"Name"},"net.rank":{"en":"Rank"},"net.fn":{"en":"Office"},"net.church":{"en":"Sphere"},"net.eccl":{"en":"Church"},"net.sec":{"en":"Secular"},"net.links":{"en":"Links"},"lay.web":{"en":"Web"},"lay.relation":{"en":"By relation"},"lay.roles":{"en":"Roles (t-SNE)"},"lay.springnd":{"en":"Spring {0}D → UMAP"},"rel.all":{"en":"All"},"rel.kinship":{"en":"Kinship"},"rel.marriage":{"en":"Marriage"},"rel.allegiance":{"en":"Allegiance"},"rel.diplomacy":{"en":"Diplomacy"},"rel.friendship":{"en":"Friendship & support"},"rel.conflict":{"en":"Conflict"},"x.year":{"en":"Up to year"},"net.upto":{"en":"Up to {0}"},"net.shown":{"en":"{0} people, {1} links"}}};
 
 // the sets, in the order the build names them (src/build.mjs), written by the build (tools/engine/SPEC.md, "One list of sets")
 const SET_ORDER = ['city', 'elites'];
@@ -906,7 +919,11 @@ const netMemo = f => { const m = new Map(); return v => { let o = m.get(v); if (
 const netLayW = netMemo(v => Object.fromEntries(NET_LAYS.map((l, i) => ['elites_l' + i, l === v ? 1 : 0])));
 const netRelW = netMemo(v => Object.fromEntries(ELITES_REL.map((r, i) => ['elites_w' + i, v === 'all' || v === r.key ? 1 : 0.06])));
 // the layouts' and the relations' words (each key whole, as the text check reads them)
-const NET_LAY_T = { web: () => T('lay.web'), time: () => T('lay.time'), relation: () => T('lay.relation'), roles: () => T('lay.roles'), sphere: () => T('lay.sphere') };
+// (the UMAP layout names the dimension the notebook's sweep chose: ELITES_META.dims)
+const NET_DIMS = ELITES_META.dims || {};
+const NET_LAY_T = { web: () => T('lay.web'), relation: () => T('lay.relation'), roles: () => T('lay.roles'),
+  springnd: () => T('lay.springnd', NET_DIMS.springnd) };
+const [NET_Y0, NET_Y1] = ELITES_META.years;
 const NET_REL_T = { all: () => T('rel.all'), kinship: () => T('rel.kinship'), marriage: () => T('rel.marriage'), allegiance: () => T('rel.allegiance'), diplomacy: () => T('rel.diplomacy'), friendship: () => T('rel.friendship'), conflict: () => T('rel.conflict') };
 const XDEF = {
   people: { first: true, kind: 'bool', toggle: () => T('x.people'), param: 'city_people' },
@@ -920,33 +937,40 @@ const XDEF = {
   netEdge: { first: 1, kind: 'num', num: { label: () => T('x.edge'), min: 0.2, max: 6, step: 0.1 }, param: 'elites_edge' },
   netEdgeA: { first: 0.55, kind: 'num', num: { label: () => T('x.edgea'), min: 0, max: 1, step: 0.05 }, param: 'elites_edgea' },
   netNames: { first: true, kind: 'bool', toggle: () => T('x.netnames'), param: 'elites_names' },
+  netYear: { first: NET_Y1, kind: 'num', num: { label: () => T('x.year'), min: NET_Y0, max: NET_Y1, step: 1 }, param: 'elites_year' },
   netSel: { first: -1, kind: 'int', ok: i => i >= -1 && i < 100000, param: 'elites_sel' },
 };
 // the shape of the shared state (FORMAT is the app's: a package that changes its state's shape raises it, and a room's
 // state of another v is ignored; the build records the shape in src/shape.json and refuses a changed shape under the same v)
-const COLLAB_V = 2;
+const COLLAB_V = 3;
 // the person selected jumps (no easing through the people between)
 const STEP = new Set(['elites_sel']);
 // each tab's pane described once, a list of rows (or a function giving one, so its words follow the state), from which the
 // page's pane and the headset's are both drawn (tools/packages/AUTHORING.md, section 5). The Scene tab: the shared rows
 // (sceneRows: the scenes when there are several, the scene's words and each of its controls), then XDEF's two controls, and
 // the language switch where the story has more than one language (langRows: none with one)
-// The Network tab: the switch, how to open it, the layouts, the relations (each chip in its colour), the turn through
-// them, the four sliders, the names, the year ramp's legend, and the person selected
+// The Network tab: how to open it (About), the switch, then the sections, each folded in or out by its chip in the
+// Show row (NET_OPEN): the layouts; the look (the four sliders and the names); the relations (each chip in its colour)
+// and the turn through them; the year shown up to (with what is there by then); the year ramp's legend. The person
+// selected comes last, whatever is folded. (gap 4: the headset's panel, which does not scroll, holds every section but
+// About and Colours at once)
 const PANES = {
   scenes: () => [...sceneRows(), { field: 'people' }, { field: 'names' }, { field: 'net' }, ...langRows()],
   network: () => [
-    { sub: { page: T('net.sub.page'), xr: T('net.sub.xr') } },
+    { sub: { page: T('net.sub.page'), xr: T('net.sub.xr') }, when: () => !X.net || NET_OPEN.about },
     { field: 'net' },
-    { head: T('net.layout'), chips: () => NET_LAYS.map(l => ({ id: 'lay:' + l, label: NET_LAY_T[l] ? NET_LAY_T[l]() : l, on: X.netLay === l, act: () => netPick('netLay', l) })), when: () => X.net },
-    { head: T('net.rels'), chips: () => NET_RELS.map((r, i) => ({ id: 'rel:' + r, label: NET_REL_T[r](), on: !X.netCycle && X.netRel === r, col: i ? ELITES_REL[i - 1].col : undefined, act: () => netPick('netRel', r) })), when: () => X.net },
-    { field: 'netCycle', when: () => X.net },
-    { field: 'netNode', when: () => X.net },
-    { field: 'netNodeA', when: () => X.net },
-    { field: 'netEdge', when: () => X.net },
-    { field: 'netEdgeA', when: () => X.net },
-    { field: 'netNames', when: () => X.net },
-    { head: T('net.colour'), stats: netLegend, when: () => X.net },
+    { head: T('net.show'), chips: () => NET_SECS.map(k => ({ id: 'sec:' + k, label: NET_SEC_T[k](), on: NET_OPEN[k], act: () => netFold(k) })), when: () => X.net, gap: 4 },
+    { head: T('net.layout'), chips: () => NET_LAYS.map(l => ({ id: 'lay:' + l, label: NET_LAY_T[l] ? NET_LAY_T[l]() : l, on: X.netLay === l, act: () => netPick('netLay', l) })), when: () => netSec('layout'), gap: 4 },
+    { field: 'netNode', when: () => netSec('look') },
+    { field: 'netNodeA', when: () => netSec('look') },
+    { field: 'netEdge', when: () => netSec('look') },
+    { field: 'netEdgeA', when: () => netSec('look') },
+    { field: 'netNames', when: () => netSec('look'), gap: 4 },
+    { head: T('net.rels'), chips: () => NET_RELS.map((r, i) => ({ id: 'rel:' + r, label: NET_REL_T[r](), on: !X.netCycle && X.netRel === r, col: i ? ELITES_REL[i - 1].col : undefined, act: () => netPick('netRel', r) })), when: () => netSec('rels'), gap: 4 },
+    { field: 'netCycle', when: () => netSec('rels'), gap: 4 },
+    { field: 'netYear', when: () => netSec('year') },
+    { stats: netUpTo, when: () => netSec('year') },
+    { head: T('net.colour'), stats: netLegend, when: () => netSec('legend') },
     { title: () => netPerson() ? netPerson().latin : '', when: () => X.net && !!netPerson() },
     { stats: netCard, when: () => X.net && !!netPerson() },
     { chips: () => [{ id: 'netclear', label: T('net.clear'), act: () => netPick('netSel', -1) }], when: () => X.net && X.netSel >= 0 },
@@ -972,6 +996,19 @@ function netApi() {
 }
 // a field of the network set by hand, the panes drawn again
 function netPick(f, v) { xSet(f, v, true); renderAll(); }
+// the Network tab's sections, each folded in or out by its chip (this device's own: not the shared state, so each person
+// in a room keeps their panel as they like it; the headset's panel is drawn again through sigMainXS)
+const NET_SECS = ['about', 'layout', 'look', 'rels', 'year', 'legend'];
+const NET_SEC_T = { about: () => T('sec.about'), layout: () => T('sec.layout'), look: () => T('sec.look'), rels: () => T('sec.rels'), year: () => T('sec.year'), legend: () => T('sec.legend') };
+const NET_OPEN = { about: false, layout: true, look: true, rels: true, year: true, legend: false };
+const netSec = k => X.net && NET_OPEN[k];
+const NET_SIG = [NET_SECS.map(k => (NET_OPEN[k] ? 1 : 0)).join('')];
+const sigMainXS = () => NET_SIG;
+function netFold(k) {
+  NET_OPEN[k] = !NET_OPEN[k];
+  NET_SIG[0] = NET_SECS.map(q => (NET_OPEN[q] ? 1 : 0)).join('');
+  renderAll();
+}
 // the network shown or put away (its switch, a click on the palace): by hand, the camera goes to it (or back to the city)
 // and its tab comes up
 function netShow(v, ui) {
@@ -991,6 +1028,13 @@ function netLegend() {
   if (!A) return [];
   const L = A.legend();
   return L.map(([y, col], i) => [i === 0 ? T('net.earliest') : i === L.length - 1 ? T('net.latest') : '', String(y), '', col]);
+}
+// what the year slider leaves: the people recorded by then and the links between them
+function netUpTo() {
+  const A = netApi();
+  if (!A) return [];
+  const y = Math.round(X.netYear), [p, l] = A.upTo(y);
+  return [[T('net.upto', y), T('net.shown', p, l)]];
 }
 // the selected person's card: years, rank, function, links by relation
 function netCard() {

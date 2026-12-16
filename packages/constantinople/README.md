@@ -10,17 +10,22 @@ people and the place names on or off, or walk the streets.
 **The elite network** (explore mode, its own tab, "Elites"): a click on the Great Palace (in a headset: point at it and
 pull the trigger) shrinks the city and hangs the network of the late Byzantine elite over it. That is 2,243 people
 recorded between 1204 and 1439, and 5,304 links in six relations: kinship, marriage, allegiance, diplomacy, friendship
-and support, and conflict. Each relation has its own colour and line: allegiance tapers from the one who owes it to the
-one owed, diplomacy is dashed and conflict dotted. A person's colour gives the year they are first recorded. There are
-five layouts:
+and support, and conflict. Each relation has its own colour, and all links are solid lines; allegiance tapers from the
+one who owes it to the one owed. A person's colour gives the year they are first recorded, on a calm ramp from slate
+blue through sea green to sand. There are four layouts:
 - web: one force layout of all links;
-- through time: the years run upwards;
 - by relation: each person by the relation most of their links are;
 - roles: t-SNE of each person's links by relation, after the notebook `Byz_elitenetwork_edgetype.ipynb`;
-- sphere of years: earliest at the top.
+- spring nD → UMAP: a force layout in D dimensions, brought to 3D with UMAP.
 
-The relations can be shown one at a time, or phased through automatically. Node and link size and opacity are
-sliders. A click on a person picks them out with their links.
+D was chosen by a sweep in the notebook `src/data/elites_prep.ipynb`, which prepares all the network's data. The
+notebook also compares a spectral layout (eigenvectors of the normalised Laplacian through UMAP), which the story does
+not show.
+
+The relations can be shown one at a time, or phased through automatically. A year slider shows the network as it stood
+up to a year: people recorded later, and their links, fade out. Node and link size and opacity are sliders. A click
+on a person picks them out with their links. The panel's sections (About, Layout, Look, Relations, Years, Colours)
+fold in and out with the chips of its Show row.
 
 - **Made by**: FILL IN (as `story.json`'s `authors`).
 - **The 3D model**: the city's buildings in six meshes (houses, walls, fora, churches, palace, aqueduct), 84,562
@@ -42,7 +47,7 @@ sliders. A click on a person picks them out with their links.
   outside the repository, with the notebooks whose colours and layouts this follows). Its people and relations look
   like a prosopographical database of the Palaiologan period. **Its source, authors and licence: FILL IN.** Only the
   people with a recorded year and the six person-to-person relations are used; the people-to-places network is left
-  out. `src/data/gen_elites.mjs` turns it into `data/elites.json`.
+  out. The notebook `src/data/elites_prep.ipynb` turns it into `data/elites.json`.
 - **Permission**: FILL IN for the 3D model and the network data (above). The landscape, the people and the text are
   the story's own.
 

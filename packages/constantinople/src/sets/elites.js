@@ -1,30 +1,33 @@
 // The elite network: the Byzantine elite of 1204 to 1439 (2,243 people, their 5,304 links in six relations), hung over
 // the city when the Great Palace is clicked (explore mode: engine/e4_explore.js opens it, the city shrinks: city_net).
-// Its data, made by src/data/gen_elites.mjs, comes from data/elites.json in the load's steps (SETS.elites.prep): the
-// people, the links and five layouts worked out ahead (web, time, relation, roles, sphere; ELITES_META.layouts).
-//   - a person is a round disc facing you, coloured by the year they are first recorded (the notebooks' plasma ramp,
-//     by rank among the years, so every stretch of time gets its share of colours), as large as their links ask
-//   - a link is a ribbon facing you, coloured and drawn by its relation (ELITES_REL): Allegiance tapers from the one who
-//     owes it to the one owed (its direction), Diplomacy is dashed, Conflict dotted, the others solid
-//   - the params say everything (seeking, a shared room): elites_l0 ... l4 the layouts' weights (several at once while
+// Its data, made by src/data/elites_prep.ipynb, comes from data/elites.json in the load's steps (SETS.elites.prep): the
+// people, the links and four layouts worked out ahead (web, relation, roles, springnd; ELITES_META.layouts).
+//   - a person is a round disc facing you, coloured by the year they are first recorded (a calm ramp from slate blue
+//     through sea green to sand, by rank among the years, so every stretch of time gets its share of colours), as large
+//     as their links ask
+//   - a link is a solid ribbon facing you, coloured by its relation (ELITES_REL): Allegiance tapers from the one who owes
+//     it to the one owed (its direction)
+//   - up to a year (elites_year): the people first recorded later, and their links, fade out (on the graphics card: a
+//     year a vertex, the year a uniform), so the network can be followed as it grows
+//   - the params say everything (seeking, a shared room): elites_l0 ... l3 the layouts' weights (several at once while
 //     one glides into another), elites_w0 ... w5 the relations' (0 hidden, faint, 1 shown), sizes and opacities, the
-//     person selected (elites_sel, -1 none: their links and neighbours lit, the rest dimmed)
+//     year, the person selected (elites_sel, -1 none: their links and neighbours lit, the rest dimmed)
 // Positions and highlights are worked out again only when those params change (a layout gliding, a relation fading),
 // into arrays made once; nothing is made a frame.
 // the network's middle and radius in set units: over the city (which city_net shrinks below it)
 const ELITES_AT = { c: [0, 0.98, 0], r: 0.8 };
-// the relations, in data/elites.json's order: their colour, taper (1: wide at the source, narrow at the target) and dash
-// (the period in set units, 0 solid; the share of it drawn)
+// the relations, in data/elites.json's order: their colour and taper (1: wide at the source, narrow at the target)
 const ELITES_REL = [
-  { key: 'kinship', col: '#9b6fd6', taper: 0, dash: 0, on: 1 },
-  { key: 'marriage', col: '#e0509f', taper: 0, dash: 0, on: 1 },
-  { key: 'allegiance', col: '#e0a028', taper: 1, dash: 0, on: 1 },
-  { key: 'diplomacy', col: '#2f62e0', taper: 0, dash: 0.03, on: 0.6 },
-  { key: 'friendship', col: '#3cae5a', taper: 0, dash: 0, on: 1 },
-  { key: 'conflict', col: '#dc1e2d', taper: 0, dash: 0.012, on: 0.5 },
+  { key: 'kinship', col: '#9b6fd6', taper: 0 },
+  { key: 'marriage', col: '#e0509f', taper: 0 },
+  { key: 'allegiance', col: '#e0a028', taper: 1 },
+  { key: 'diplomacy', col: '#2f62e0', taper: 0 },
+  { key: 'friendship', col: '#3cae5a', taper: 0 },
+  { key: 'conflict', col: '#dc1e2d', taper: 0 },
 ];
-// the year ramp (matplotlib's plasma at nine stops), 0 the earliest to 1 the latest
-const ELITES_RAMP = [[13, 8, 135], [75, 3, 161], [125, 3, 168], [168, 34, 150], [203, 70, 121], [229, 107, 93], [248, 148, 65], [253, 195, 40], [240, 249, 33]];
+// the year ramp, 0 the earliest to 1 the latest: slate blue, steel blue, sea green, sage, pale olive, sand, clay; all of
+// them light enough to stand out on the dark sky, rising in lightness (the notebook's previews use the same, RAMP)
+const ELITES_RAMP = [[90, 116, 168], [90, 143, 184], [95, 166, 179], [116, 184, 165], [156, 200, 154], [198, 209, 151], [227, 199, 143], [224, 163, 127]];
 function elitesRamp(q, out) {
   const x = Math.max(0, Math.min(1, q)) * (ELITES_RAMP.length - 1), i = Math.min(ELITES_RAMP.length - 2, Math.floor(x)), f = x - i, a = ELITES_RAMP[i], b = ELITES_RAMP[i + 1];
   for (let c = 0; c < 3; c++) out[c] = (a[c] + (b[c] - a[c]) * f) / 255;
@@ -38,16 +41,12 @@ SETS.elites = function (K) {
   const set = K.newSet('elites');
   const D = ELITES_LOAD.data, R = ELITES_AT.r, C = ELITES_AT.c;
   const NL = ELITES_META.layouts.length, NR = ELITES_REL.length, HUBS = 10;
-  const params = { elites_a: 0, elites_node: 1, elites_nodea: 1, elites_edge: 1, elites_edgea: 0.55, elites_names: 1, elites_sel: -1 };
+  const params = { elites_a: 0, elites_node: 1, elites_nodea: 1, elites_edge: 1, elites_edgea: 0.55, elites_names: 1, elites_sel: -1, elites_year: ELITES_META.years[1] };
   for (let l = 0; l < NL; l++) params['elites_l' + l] = l === 0 ? 1 : 0;
   for (let r = 0; r < NR; r++) params['elites_w' + r] = 1;
   const hubAt = Array.from({ length: HUBS }, () => [C[0], C[1], C[2]]), selAt = [C[0], C[1], C[2]];
   const anchors = { centre: C.slice(), sel: selAt };
   hubAt.forEach((a, i) => { anchors['hub' + i] = a; });
-  // the years' marks beside the time layout's column (its height: 1.6 of the radius for the years recorded)
-  const [Y0, Y1] = ELITES_META.years, TICKS = [1250, 1300, 1350, 1400];
-  const tickY = y => C[1] + ((y - Y0) / Math.max(1, Y1 - Y0) - 0.5) * 1.6 * R;
-  TICKS.forEach(y => { anchors['y' + y] = [C[0] + 0.86 * R, tickY(y), C[2]]; });
   const empty = { params, anchors, update() {}, labels: [], cam: { default: [-20, 12, 3.3, C[0], C[1], C[2]] }, api: () => null };
   if (!D) return Object.assign(set, empty);
 
@@ -70,12 +69,14 @@ SETS.elites = function (K) {
   { const fill = linkStart.slice(0, N); for (let e = 0; e < E; e++) { linkList[fill[ED[e * 3]]++] = e; linkList[fill[ED[e * 3 + 1]]++] = e; } }
 
   // ---- the discs: four corners a person, their middle where the layouts put it (written again when they change)
-  const nPos = new Float32Array(N * 12), nCorner = new Float32Array(N * 8), nCol = new Float32Array(N * 12), nSize = new Float32Array(N * 4), nVis = new Float32Array(N * 4), nId = new Float32Array(N * 4);
+  const nPos = new Float32Array(N * 12), nCorner = new Float32Array(N * 8), nCol = new Float32Array(N * 12), nSize = new Float32Array(N * 4), nVis = new Float32Array(N * 4), nId = new Float32Array(N * 4), nYr = new Float32Array(N * 4);
   const nIdx = new Uint32Array(N * 6), CORN = [-1, -1, 1, -1, 1, 1, -1, 1], rgb = [0, 0, 0];
+  // the year shown up to (elites_year), one uniform both materials share: what is later fades out over three years
+  const uYear = { value: ELITES_META.years[1] }, BY = D.people.begin;
   for (let i = 0; i < N; i++) {
     elitesRamp(yq[i], rgb);
     const s = 0.0045 * (1 + Math.log2(1 + deg[i]) * 0.55);
-    for (let v = 0; v < 4; v++) { const o = i * 4 + v; nCorner[o * 2] = CORN[v * 2]; nCorner[o * 2 + 1] = CORN[v * 2 + 1]; nCol.set(rgb, o * 3); nSize[o] = s; nVis[o] = 1; nId[o] = i; }
+    for (let v = 0; v < 4; v++) { const o = i * 4 + v; nCorner[o * 2] = CORN[v * 2]; nCorner[o * 2 + 1] = CORN[v * 2 + 1]; nCol.set(rgb, o * 3); nSize[o] = s; nVis[o] = 1; nId[o] = i; nYr[o] = BY[i]; }
     nIdx.set([i * 4, i * 4 + 1, i * 4 + 2, i * 4, i * 4 + 2, i * 4 + 3], i * 6);
   }
   const ng = new THREE.BufferGeometry();
@@ -83,20 +84,22 @@ SETS.elites = function (K) {
   nPosA.setUsage(THREE.DynamicDrawUsage); nVisA.setUsage(THREE.DynamicDrawUsage);
   ng.setAttribute('position', nPosA); ng.setAttribute('corner', new THREE.BufferAttribute(nCorner, 2)); ng.setAttribute('col', new THREE.BufferAttribute(nCol, 3));
   ng.setAttribute('size', new THREE.BufferAttribute(nSize, 1)); ng.setAttribute('vis', nVisA); ng.setAttribute('nid', new THREE.BufferAttribute(nId, 1));
+  ng.setAttribute('yr', new THREE.BufferAttribute(nYr, 1));
   ng.setIndex(new THREE.BufferAttribute(nIdx, 1));
   ng.boundingSphere = new THREE.Sphere(new THREE.Vector3(C[0], C[1], C[2]), R * 2.2);
   const nMat = new THREE.ShaderMaterial({
-    uniforms: { uA: set.uA, uSize: { value: 1 }, uAlpha: { value: 1 }, uSel: { value: -1 } },
+    uniforms: { uA: set.uA, uSize: { value: 1 }, uAlpha: { value: 1 }, uSel: { value: -1 }, uYear },
     transparent: true, depthWrite: true,
     vertexShader: `
-uniform float uSize, uSel; attribute vec2 corner; attribute vec3 col; attribute float size, vis, nid;
+uniform float uSize, uSel, uYear; attribute vec2 corner; attribute vec3 col; attribute float size, vis, nid, yr;
 varying vec2 vC; varying vec3 vCol; varying float vVis;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float sc = length(modelViewMatrix[0].xyz), big = (uSel >= 0.0 && abs(nid - uSel) < 0.5) ? 2.2 : 1.0;
-  mv.xy += corner * size * uSize * sc * big * (vis < 0.01 ? 0.0 : 1.0);
+  float v = vis * clamp((uYear - yr) / 3.0 + 1.0, 0.0, 1.0);
+  mv.xy += corner * size * uSize * sc * big * (v < 0.01 ? 0.0 : 1.0);
   gl_Position = projectionMatrix * mv;
-  vC = corner; vCol = col; vVis = vis;
+  vC = corner; vCol = col; vVis = v;
 }`,
     fragmentShader: `
 uniform float uA, uAlpha; varying vec2 vC; varying vec3 vCol; varying float vVis;
@@ -117,28 +120,28 @@ void main() {
   set.group.add(nodes);
 
   // ---- the links: a ribbon a link, four corners (two at each end), facing you; its relation's colour and style
-  const ePA = new Float32Array(E * 12), ePB = new Float32Array(E * 12), eQ = new Float32Array(E * 8), eRel = new Float32Array(E * 4), eVis = new Float32Array(E * 4);
+  const ePA = new Float32Array(E * 12), ePB = new Float32Array(E * 12), eQ = new Float32Array(E * 8), eRel = new Float32Array(E * 4), eVis = new Float32Array(E * 4), eYr = new Float32Array(E * 4);
   const eIdx = new Uint32Array(E * 6), EQ = [0, -1, 0, 1, 1, 1, 1, -1];
   for (let e = 0; e < E; e++) {
-    for (let v = 0; v < 4; v++) { const o = e * 4 + v; eQ[o * 2] = EQ[v * 2]; eQ[o * 2 + 1] = EQ[v * 2 + 1]; eRel[o] = ED[e * 3 + 2]; eVis[o] = 1; }
+    const y = Math.max(BY[ED[e * 3]], BY[ED[e * 3 + 1]]);   // (a link is there once both its people are)
+    for (let v = 0; v < 4; v++) { const o = e * 4 + v; eQ[o * 2] = EQ[v * 2]; eQ[o * 2 + 1] = EQ[v * 2 + 1]; eRel[o] = ED[e * 3 + 2]; eVis[o] = 1; eYr[o] = y; }
     eIdx.set([e * 4, e * 4 + 1, e * 4 + 2, e * 4, e * 4 + 2, e * 4 + 3], e * 6);
   }
   const eg = new THREE.BufferGeometry();
   const ePAA = new THREE.BufferAttribute(ePA, 3), ePBA = new THREE.BufferAttribute(ePB, 3), eVisA = new THREE.BufferAttribute(eVis, 1);
   for (const a of [ePAA, ePBA, eVisA]) a.setUsage(THREE.DynamicDrawUsage);
   eg.setAttribute('position', ePAA); eg.setAttribute('pb', ePBA); eg.setAttribute('q', new THREE.BufferAttribute(eQ, 2));
-  eg.setAttribute('rel', new THREE.BufferAttribute(eRel, 1)); eg.setAttribute('vis', eVisA);
+  eg.setAttribute('rel', new THREE.BufferAttribute(eRel, 1)); eg.setAttribute('vis', eVisA); eg.setAttribute('yr', new THREE.BufferAttribute(eYr, 1));
   eg.setIndex(new THREE.BufferAttribute(eIdx, 1));
   eg.boundingSphere = new THREE.Sphere(new THREE.Vector3(C[0], C[1], C[2]), R * 2.2);
   const relCol = ELITES_REL.map(r => new THREE.Color(r.col)), RN = String(NR);
   const eMat = new THREE.ShaderMaterial({
-    uniforms: { uA: set.uA, uW: { value: 1 }, uAlpha: { value: 0.55 }, uCol: { value: relCol },
-      uTaper: { value: ELITES_REL.map(r => r.taper) }, uDash: { value: ELITES_REL.map(r => r.dash) }, uOn: { value: ELITES_REL.map(r => r.on) } },
+    uniforms: { uA: set.uA, uW: { value: 1 }, uAlpha: { value: 0.55 }, uCol: { value: relCol }, uTaper: { value: ELITES_REL.map(r => r.taper) }, uYear },
     transparent: true, depthWrite: false, side: THREE.DoubleSide,   // (a ribbon's corners turn either way: both faces)
     vertexShader: `
-uniform float uW; uniform vec3 uCol[${RN}]; uniform float uTaper[${RN}], uDash[${RN}], uOn[${RN}];
-attribute vec3 pb; attribute vec2 q; attribute float rel, vis;
-varying vec3 vCol; varying float vVis, vAlong, vSide, vDash, vOn;
+uniform float uW, uYear; uniform vec3 uCol[${RN}]; uniform float uTaper[${RN}];
+attribute vec3 pb; attribute vec2 q; attribute float rel, vis, yr;
+varying vec3 vCol; varying float vVis, vSide;
 void main() {
   int r = int(rel + 0.5);
   vec3 a = (modelViewMatrix * vec4(position, 1.0)).xyz, b = (modelViewMatrix * vec4(pb, 1.0)).xyz;
@@ -148,14 +151,14 @@ void main() {
   // (a link's width in set units, but never under about a pixel: 0.0016 of the view's height at its depth)
   float sc = length(modelViewMatrix[0].xyz), w = 0.0024 * uW * sc * mix(1.0, mix(2.2, 0.35, q.x), uTaper[r]);
   w = max(w, 0.0016 * uW * -p.z / projectionMatrix[1][1]);
-  p += side * w * q.y * (vis < 0.005 ? 0.0 : 1.0);
+  float v = vis * clamp((uYear - yr) / 3.0 + 1.0, 0.0, 1.0);
+  p += side * w * q.y * (v < 0.005 ? 0.0 : 1.0);
   gl_Position = projectionMatrix * vec4(p, 1.0);
-  vCol = uCol[r]; vVis = vis; vSide = q.y; vAlong = q.x * length(d) / sc; vDash = uDash[r]; vOn = uOn[r];
+  vCol = uCol[r]; vVis = v; vSide = q.y;
 }`,
     fragmentShader: `
-uniform float uA, uAlpha; varying vec3 vCol; varying float vVis, vAlong, vSide, vDash, vOn;
+uniform float uA, uAlpha; varying vec3 vCol; varying float vVis, vSide;
 void main() {
-  if (vDash > 0.0 && fract(vAlong / vDash) > vOn) discard;
   float a = uA * uAlpha * vVis * (1.0 - smoothstep(0.7, 1.0, abs(vSide)));
   if (a < 0.004) discard;
   gl_FragColor = vec4(vCol, a);
@@ -208,9 +211,9 @@ void main() {
   const P = D.people, name = i => P.latin[i];
   const hubLabel = h => () => [name(hubs[h]), ''];
   let selNow = -1;
-  const labels = hubs.map((_, h) => ({ text: hubLabel(h), at: 'hub' + h, cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_names, 0, 1) * (S.elites_sel >= 0 ? 0.3 : 1) }))
-    .concat(TICKS.map(y => ({ text: () => [String(y), ''], at: 'y' + y, alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_l1, 0, 1) })))
-    .concat([{ text: () => (selNow >= 0 ? [name(selNow), P.begin[selNow] + (P.end[selNow] > P.begin[selNow] ? '–' + P.end[selNow] : '')] : ['', '']), at: 'sel', cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * (S.elites_sel >= 0 ? 1 : 0) }]);
+  const fadeOf = (S, i) => clamp((S.elites_year - BY[i]) / 3 + 1, 0, 1);   // (a person's fade by the year, as the shaders')
+  const labels = hubs.map((_, h) => ({ text: hubLabel(h), at: 'hub' + h, cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * clamp(S.elites_names, 0, 1) * (S.elites_sel >= 0 ? 0.3 : 1) * fadeOf(S, hubs[h]) }))
+    .concat([{ text: () => (selNow >= 0 ? [name(selNow), P.begin[selNow] + (P.end[selNow] > P.begin[selNow] ? '–' + P.end[selNow] : '')] : ['', '']), at: 'sel', cls: 'amb', alpha: S => clamp(S.elites_a, 0, 1) * (S.elites_sel >= 0 && S.elites_sel < N ? fadeOf(S, Math.round(S.elites_sel)) : 0) }]);
 
   return Object.assign(set, {
     params,
@@ -228,6 +231,7 @@ void main() {
       nMat.uniforms.uSel.value = sel;
       eMat.uniforms.uW.value = Math.max(0.05, S.elites_edge);
       eMat.uniforms.uAlpha.value = clamp(S.elites_edgea, 0, 1);
+      uYear.value = S.elites_year;
     },
     anchors,
     labels,
@@ -244,7 +248,7 @@ void main() {
         const dl = Math.hypot(d[0], d[1], d[2]), dx = d[0] / dl, dy = d[1] / dl, dz = d[2] / dl, us = nMat.uniforms.uSize.value;
         let best = -1, bt = Infinity;
         for (let i = 0; i < N; i++) {
-          if (nodeW[i] < 0.2) continue;
+          if (nodeW[i] < 0.2 || BY[i] > uYear.value) continue;
           const px = cur[i * 3] - o[0], py = cur[i * 3 + 1] - o[1], pz = cur[i * 3 + 2] - o[2], t = px * dx + py * dy + pz * dz;
           if (t <= 0) continue;
           const qx = px - dx * t, qy = py - dy * t, qz = pz - dz * t, reach = Math.max(nSize[i * 4] * us * 1.3, 0.004 + t * 0.004);
@@ -261,6 +265,13 @@ void main() {
       },
       // the year ramp's legend: [year, colour] at five points of it
       legend: () => [0, 0.25, 0.5, 0.75, 1].map(q => [yearAtQ(q), elitesHex(q)]),
+      // the people and links there up to a year (a link: once both its people are), for the panel: [people, links]
+      upTo(y) {
+        let p = 0, l = 0;
+        for (let i = 0; i < N; i++) if (BY[i] <= y) p++;
+        for (let e = 0; e < E; e++) if (BY[ED[e * 3]] <= y && BY[ED[e * 3 + 1]] <= y) l++;
+        return [p, l];
+      },
       // whether the network is out (its fade)
       shown: () => set.uA.value > 0.3,
     }),

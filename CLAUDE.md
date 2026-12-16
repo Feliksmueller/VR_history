@@ -47,6 +47,14 @@ Nearly every build script accepts `--check` (writes nothing; exits 1 if its outp
   package's `build.mjs` shares. A package with `"engine": 1` ships only its own code in `main.js`. The shell combines it
   with `engine.js` when the story opens, so a part change reaches it without a rebuild. Other packages bake everything
   into `main.js`.
+- **Explore panels**: a story's `engine/e4_explore.js` describes each tab's pane once (`PANES` rows, with `XDEF`
+  fields for the shared state); the engine draws it twice: as HTML on the page (`renderPane`, which scrolls) and on the
+  headset's 1024×1200 canvas (`drawPane` in `e6_panels.js`, which does **not** scroll: rows past the bottom are simply
+  cut off). Check the headset version by painting it from a loaded page:
+  `HOST.cur.peek("(() => { panelTick(XR.main, performance.now(), true); return XR.main.cv.toDataURL(); })()")`.
+  Local UI state kept outside `X` must reach the headset's redraw through a `sigMainXS()` the story defines. Changing
+  the set of `XDEF` fields means raising `COLLAB_V` (the build records the shape in `src/shape.json` and refuses a
+  changed shape under the same version).
 - **Docs that are present**: `tools/engine/SPEC.md` (engine, very large: search it, don't read it whole),
   `tools/packages/SPEC.md` (package format, rules), `tools/packages/AUTHORING.md` (writing a story: quick start,
   rules, tests), `tools/packages/DRAWING.md`. Many code comments cite `docs/…`, `AGENTS.md`, `HANDOVER.md`,
@@ -66,6 +74,15 @@ node tools/engine/shot.mjs <key> <set> [--t s] [--cam view]   # headless picture
 node tools/engine/test-<area>.mjs                  # engine part tests (e.g. test-draw, test-timeline); some use Chromium
 node tools/release.mjs --check                     # whole-site consistency (also runs scan --check)
 ```
+
+`PLAYWRIGHT_MODULE` is a `file:///` URL to Playwright's `index.mjs` (e.g.
+`file:///C:/path/node_modules/playwright/index.mjs`), not a folder.
+
+Some packages' data comes from Python, not Node: `packages/constantinople/src/data/elites_prep.py` is the source of
+`elites_prep.ipynb` (`py2nb.py` rebuilds the notebook; execute it with `jupyter nbconvert --execute --inplace`, input
+file from the `ELITES_XML` environment variable, about 11 minutes). It writes `data/elites.json` and
+`src/sets/elites_meta.js`, so don't edit those by hand either. The system Python has no scientific packages: use a
+venv (numpy, scipy, scikit-learn, umap-learn, networkx, matplotlib, nbformat, nbconvert, ipykernel).
 
 `tools/packages/publish.mjs` expects a `dev` branch and an `origin` remote. This repo has only `main`, so don't use it
 here without checking first.

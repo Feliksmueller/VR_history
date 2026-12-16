@@ -15,7 +15,7 @@
   "loading": "Plotting 3,214 airports and 18,858 routes",
   "authors": "The app's authors",
   "life": false,
-  "list": "stories",
+  "list": "hidden",
   "minis": "minis.js",
   "icon": "airports.globe",
   "order": 10,

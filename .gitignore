@@ -3,3 +3,7 @@ node_modules/
 dist/
 _removed/
 .env
+
+# raw data kept out of git (the atlas story: src/source/prep_atlas.mjs reads it)
+packages/afroeurasian-mobility-atlas/src/source/combined_route_network_v3.json
+packages/afroeurasian-mobility-atlas/src/source/route_network_v3_map.html

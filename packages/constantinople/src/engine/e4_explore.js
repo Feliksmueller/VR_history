@@ -31,7 +31,11 @@ const netMemo = f => { const m = new Map(); return v => { let o = m.get(v); if (
 const netLayW = netMemo(v => Object.fromEntries(NET_LAYS.map((l, i) => ['elites_l' + i, l === v ? 1 : 0])));
 const netRelW = netMemo(v => Object.fromEntries(ELITES_REL.map((r, i) => ['elites_w' + i, v === 'all' || v === r.key ? 1 : 0.06])));
 // the layouts' and the relations' words (each key whole, as the text check reads them)
-const NET_LAY_T = { web: () => T('lay.web'), time: () => T('lay.time'), relation: () => T('lay.relation'), roles: () => T('lay.roles'), sphere: () => T('lay.sphere') };
+// (the UMAP layout names the dimension the notebook's sweep chose: ELITES_META.dims)
+const NET_DIMS = ELITES_META.dims || {};
+const NET_LAY_T = { web: () => T('lay.web'), relation: () => T('lay.relation'), roles: () => T('lay.roles'),
+  springnd: () => T('lay.springnd', NET_DIMS.springnd) };
+const [NET_Y0, NET_Y1] = ELITES_META.years;
 const NET_REL_T = { all: () => T('rel.all'), kinship: () => T('rel.kinship'), marriage: () => T('rel.marriage'), allegiance: () => T('rel.allegiance'), diplomacy: () => T('rel.diplomacy'), friendship: () => T('rel.friendship'), conflict: () => T('rel.conflict') };
 const XDEF = {
   people: { first: true, kind: 'bool', toggle: () => T('x.people'), param: 'city_people' },
@@ -45,33 +49,40 @@ const XDEF = {
   netEdge: { first: 1, kind: 'num', num: { label: () => T('x.edge'), min: 0.2, max: 6, step: 0.1 }, param: 'elites_edge' },
   netEdgeA: { first: 0.55, kind: 'num', num: { label: () => T('x.edgea'), min: 0, max: 1, step: 0.05 }, param: 'elites_edgea' },
   netNames: { first: true, kind: 'bool', toggle: () => T('x.netnames'), param: 'elites_names' },
+  netYear: { first: NET_Y1, kind: 'num', num: { label: () => T('x.year'), min: NET_Y0, max: NET_Y1, step: 1 }, param: 'elites_year' },
   netSel: { first: -1, kind: 'int', ok: i => i >= -1 && i < 100000, param: 'elites_sel' },
 };
 // the shape of the shared state (FORMAT is the app's: a package that changes its state's shape raises it, and a room's
 // state of another v is ignored; the build records the shape in src/shape.json and refuses a changed shape under the same v)
-const COLLAB_V = 2;
+const COLLAB_V = 3;
 // the person selected jumps (no easing through the people between)
 const STEP = new Set(['elites_sel']);
 // each tab's pane described once, a list of rows (or a function giving one, so its words follow the state), from which the
 // page's pane and the headset's are both drawn (tools/packages/AUTHORING.md, section 5). The Scene tab: the shared rows
 // (sceneRows: the scenes when there are several, the scene's words and each of its controls), then XDEF's two controls, and
 // the language switch where the story has more than one language (langRows: none with one)
-// The Network tab: the switch, how to open it, the layouts, the relations (each chip in its colour), the turn through
-// them, the four sliders, the names, the year ramp's legend, and the person selected
+// The Network tab: how to open it (About), the switch, then the sections, each folded in or out by its chip in the
+// Show row (NET_OPEN): the layouts; the look (the four sliders and the names); the relations (each chip in its colour)
+// and the turn through them; the year shown up to (with what is there by then); the year ramp's legend. The person
+// selected comes last, whatever is folded. (gap 4: the headset's panel, which does not scroll, holds every section but
+// About and Colours at once)
 const PANES = {
   scenes: () => [...sceneRows(), { field: 'people' }, { field: 'names' }, { field: 'net' }, ...langRows()],
   network: () => [
-    { sub: { page: T('net.sub.page'), xr: T('net.sub.xr') } },
+    { sub: { page: T('net.sub.page'), xr: T('net.sub.xr') }, when: () => !X.net || NET_OPEN.about },
     { field: 'net' },
-    { head: T('net.layout'), chips: () => NET_LAYS.map(l => ({ id: 'lay:' + l, label: NET_LAY_T[l] ? NET_LAY_T[l]() : l, on: X.netLay === l, act: () => netPick('netLay', l) })), when: () => X.net },
-    { head: T('net.rels'), chips: () => NET_RELS.map((r, i) => ({ id: 'rel:' + r, label: NET_REL_T[r](), on: !X.netCycle && X.netRel === r, col: i ? ELITES_REL[i - 1].col : undefined, act: () => netPick('netRel', r) })), when: () => X.net },
-    { field: 'netCycle', when: () => X.net },
-    { field: 'netNode', when: () => X.net },
-    { field: 'netNodeA', when: () => X.net },
-    { field: 'netEdge', when: () => X.net },
-    { field: 'netEdgeA', when: () => X.net },
-    { field: 'netNames', when: () => X.net },
-    { head: T('net.colour'), stats: netLegend, when: () => X.net },
+    { head: T('net.show'), chips: () => NET_SECS.map(k => ({ id: 'sec:' + k, label: NET_SEC_T[k](), on: NET_OPEN[k], act: () => netFold(k) })), when: () => X.net, gap: 4 },
+    { head: T('net.layout'), chips: () => NET_LAYS.map(l => ({ id: 'lay:' + l, label: NET_LAY_T[l] ? NET_LAY_T[l]() : l, on: X.netLay === l, act: () => netPick('netLay', l) })), when: () => netSec('layout'), gap: 4 },
+    { field: 'netNode', when: () => netSec('look') },
+    { field: 'netNodeA', when: () => netSec('look') },
+    { field: 'netEdge', when: () => netSec('look') },
+    { field: 'netEdgeA', when: () => netSec('look') },
+    { field: 'netNames', when: () => netSec('look'), gap: 4 },
+    { head: T('net.rels'), chips: () => NET_RELS.map((r, i) => ({ id: 'rel:' + r, label: NET_REL_T[r](), on: !X.netCycle && X.netRel === r, col: i ? ELITES_REL[i - 1].col : undefined, act: () => netPick('netRel', r) })), when: () => netSec('rels'), gap: 4 },
+    { field: 'netCycle', when: () => netSec('rels'), gap: 4 },
+    { field: 'netYear', when: () => netSec('year') },
+    { stats: netUpTo, when: () => netSec('year') },
+    { head: T('net.colour'), stats: netLegend, when: () => netSec('legend') },
     { title: () => netPerson() ? netPerson().latin : '', when: () => X.net && !!netPerson() },
     { stats: netCard, when: () => X.net && !!netPerson() },
     { chips: () => [{ id: 'netclear', label: T('net.clear'), act: () => netPick('netSel', -1) }], when: () => X.net && X.netSel >= 0 },
@@ -90,6 +101,19 @@ function netApi() {
 }
 // a field of the network set by hand, the panes drawn again
 function netPick(f, v) { xSet(f, v, true); renderAll(); }
+// the Network tab's sections, each folded in or out by its chip (this device's own: not the shared state, so each person
+// in a room keeps their panel as they like it; the headset's panel is drawn again through sigMainXS)
+const NET_SECS = ['about', 'layout', 'look', 'rels', 'year', 'legend'];
+const NET_SEC_T = { about: () => T('sec.about'), layout: () => T('sec.layout'), look: () => T('sec.look'), rels: () => T('sec.rels'), year: () => T('sec.year'), legend: () => T('sec.legend') };
+const NET_OPEN = { about: false, layout: true, look: true, rels: true, year: true, legend: false };
+const netSec = k => X.net && NET_OPEN[k];
+const NET_SIG = [NET_SECS.map(k => (NET_OPEN[k] ? 1 : 0)).join('')];
+const sigMainXS = () => NET_SIG;
+function netFold(k) {
+  NET_OPEN[k] = !NET_OPEN[k];
+  NET_SIG[0] = NET_SECS.map(q => (NET_OPEN[q] ? 1 : 0)).join('');
+  renderAll();
+}
 // the network shown or put away (its switch, a click on the palace): by hand, the camera goes to it (or back to the city)
 // and its tab comes up
 function netShow(v, ui) {
@@ -109,6 +133,13 @@ function netLegend() {
   if (!A) return [];
   const L = A.legend();
   return L.map(([y, col], i) => [i === 0 ? T('net.earliest') : i === L.length - 1 ? T('net.latest') : '', String(y), '', col]);
+}
+// what the year slider leaves: the people recorded by then and the links between them
+function netUpTo() {
+  const A = netApi();
+  if (!A) return [];
+  const y = Math.round(X.netYear), [p, l] = A.upTo(y);
+  return [[T('net.upto', y), T('net.shown', p, l)]];
 }
 // the selected person's card: years, rank, function, links by relation
 function netCard() {

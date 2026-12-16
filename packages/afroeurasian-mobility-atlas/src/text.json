@@ -1,0 +1,455 @@
+{
+  "about": "The story's words, each by its key in each of its languages: the build pastes them as TEXT and the story reads them by T('<key>') (tools/engine/SPEC.md, \"Translations as data (T1)\"; tools/packages/AUTHORING.md, section 15). The first language is the one the story is written in. A language more: add its code to langs and its words to every key (the build refuses a key without it); a second language shows a switch on the panel, page and headset alike. ch.<key> is a chapter's name (in the first language the same as timeline.json's), tab.<key> a tab's, scene.<set> and scene.<set>.about a scene's name and words, lbl.* a label's words ({lbl.vienna} in a timeline label), x.* a control's; {0}, {1} ... are the numbers and names the story fills in.",
+  "langs": [
+    "en"
+  ],
+  "strings": {
+    "ch.title": {
+      "en": "Afro-Eurasia"
+    },
+    "title.lede": {
+      "en": "Roads, sea lanes, rivers and caravan routes from Rome to Ming China"
+    },
+    "net.rome": {
+      "en": "Roman roads (Itiner-e)"
+    },
+    "net.orbis": {
+      "en": "Roman sea routes and rivers (ORBIS)"
+    },
+    "net.caliphate": {
+      "en": "Caliphate routes (al-Thurayya)"
+    },
+    "net.ming": {
+      "en": "Ming China (Ming Routes 2016)"
+    },
+    "net.connecting": {
+      "en": "Connecting routes"
+    },
+    "net.kml": {
+      "en": "Base Maps KML routes"
+    },
+    "net.junctions": {
+      "en": "Junction links"
+    },
+    "net.links": {
+      "en": "Gap, port and river links"
+    },
+    "title.credits": {
+      "en": "Data: Itiner-e (CC BY 4.0), ORBIS, al-Thurayya, Ming Routes 2016, Base Maps coin exhibition. Relief: Natural Earth."
+    },
+    "tab.scenes": {
+      "en": "Scene"
+    },
+    "tab.routes": {
+      "en": "Routes"
+    },
+    "scene.earth": {
+      "en": "Earth"
+    },
+    "scene.earth.about": {
+      "en": "Afro-Eurasia. Drag to turn it; pick a view."
+    },
+    "x.width": {
+      "en": "Line width"
+    },
+    "x.opacity": {
+      "en": "Route opacity"
+    },
+    "tab.places": {
+      "en": "Places"
+    },
+    "node.kml": {
+      "en": "Named places on KML routes"
+    },
+    "node.connecting": {
+      "en": "Places and passes on connecting routes"
+    },
+    "node.thurayya": {
+      "en": "Thurayya settlements"
+    },
+    "node.ming": {
+      "en": "Ming route stations"
+    },
+    "node.ports": {
+      "en": "Roman sea and river ports"
+    },
+    "node.gazetteer": {
+      "en": "Gazetteer places"
+    },
+    "node.other": {
+      "en": "Other route points"
+    },
+    "x.nsize": {
+      "en": "Place size"
+    },
+    "n.unnamed": {
+      "en": "(unnamed)"
+    },
+    "n.gaz": {
+      "en": "Gazetteer: {0}"
+    },
+    "n.dated": {
+      "en": "dated {0} to {1}"
+    },
+    "n.route1": {
+      "en": "1 route, {0} km"
+    },
+    "n.routes": {
+      "en": "{0} routes, {1} km"
+    },
+    "n.noroute": {
+      "en": "no route"
+    },
+    "tab.overlays": {
+      "en": "Overlays"
+    },
+    "ov.journeys": {
+      "en": "Journeys"
+    },
+    "ov.empires": {
+      "en": "Empires"
+    },
+    "ov.places": {
+      "en": "Reference places"
+    },
+    "ov.travel": {
+      "en": "Travel"
+    },
+    "ov.travelling": {
+      "en": "Travelling…"
+    },
+    "ov.stops": {
+      "en": "Stops:"
+    },
+    "sel.close": {
+      "en": "Close"
+    },
+    "ch.rome": {
+      "en": "Rome"
+    },
+    "ch.caliphate": {
+      "en": "The Caliphate"
+    },
+    "ch.ming": {
+      "en": "Ming China"
+    },
+    "ch.connecting": {
+      "en": "Connecting routes"
+    },
+    "ch.kml": {
+      "en": "Regional routes"
+    },
+    "ch.network": {
+      "en": "One network"
+    },
+    "ch.journeys": {
+      "en": "Journeys"
+    },
+    "ch.empires": {
+      "en": "Empires"
+    },
+    "ch.explore": {
+      "en": "Explore"
+    },
+    "title.intro": {
+      "en": "Six route networks joined into one: {0} route segments, about {1} km. Then three journeys travelled along them, and three empires."
+    },
+    "rome.title": {
+      "en": "Rome"
+    },
+    "rome.main": {
+      "en": "Main roads: {0} segments, {1} km"
+    },
+    "rome.sec": {
+      "en": "Secondary roads: {0} segments, {1} km"
+    },
+    "rome.hyp": {
+      "en": "Itiner-e rates {0} road segments certain, {1} conjectured and {2} hypothetical: the fainter lines."
+    },
+    "rome.orbis": {
+      "en": "Sea routes and rivers (ORBIS)"
+    },
+    "caliphate.title": {
+      "en": "The Caliphate"
+    },
+    "caliphate.routes": {
+      "en": "al-Thurayya's routes: {0} segments, {1} km"
+    },
+    "caliphate.settle": {
+      "en": "{0} settlements along them."
+    },
+    "caliphate.junction": {
+      "en": "{0} junction links join them to the Roman roads"
+    },
+    "ming.title": {
+      "en": "Ming China"
+    },
+    "ming.routes": {
+      "en": "Ming Routes 2016: {0} routes, {1} km"
+    },
+    "ming.stations": {
+      "en": "{0} major and {1} minor routes, with {2} stations along them."
+    },
+    "connecting.title": {
+      "en": "Connecting routes"
+    },
+    "connecting.routes": {
+      "en": "Connecting routes: {0} links, {1} km"
+    },
+    "connecting.places": {
+      "en": "{0} places and passes along them."
+    },
+    "connecting.status": {
+      "en": "Their courses are drawn as straight links: {0} follow attested corridors, {1} are approximate alignments."
+    },
+    "kml.title": {
+      "en": "Regional routes"
+    },
+    "kml.routes": {
+      "en": "Base Maps routes: {0} segments, {1} km"
+    },
+    "kml.india": {
+      "en": "India, Tibet and South-East Asia"
+    },
+    "kml.nile": {
+      "en": "The Nile, Ethiopia and Sudan"
+    },
+    "kml.mali": {
+      "en": "Mali and the trans-Saharan trade"
+    },
+    "kml.places": {
+      "en": "{0} places"
+    },
+    "network.title": {
+      "en": "One network"
+    },
+    "network.joined": {
+      "en": "{0} of {1} places and junctions are joined into one network, with about {2} km of routes:"
+    },
+    "journeys.title": {
+      "en": "Three journeys"
+    },
+    "journeys.theo": {
+      "en": "Theodora & Henry Jasomirgott: {0} km"
+    },
+    "journeys.rudolf": {
+      "en": "Rudolf IV the Founder: {0} km"
+    },
+    "journeys.odorico": {
+      "en": "Odorico of Pordenone: {0} km, as far as China"
+    },
+    "empires.title": {
+      "en": "Empires"
+    },
+    "empires.achaemenid": {
+      "en": "The Achaemenid Empire"
+    },
+    "empires.han": {
+      "en": "The Han dynasty"
+    },
+    "empires.mongol": {
+      "en": "The Mongol Empire"
+    },
+    "explore.title": {
+      "en": "Explore"
+    },
+    "explore.what": {
+      "en": "Switch the networks, places, journeys and empires on and off. Point at a place to read it; click to keep it. Find the shortest route between two places, or light one of the connecting routes."
+    },
+    "explore.go": {
+      "en": "Explore the atlas"
+    },
+    "lbl.rome": {
+      "en": "Rome"
+    },
+    "lbl.constantinople": {
+      "en": "Constantinople"
+    },
+    "lbl.baghdad": {
+      "en": "Baghdad"
+    },
+    "lbl.xian": {
+      "en": "Chang'an (Xi'an)"
+    },
+    "lbl.samarkand": {
+      "en": "Samarkand"
+    },
+    "lbl.lhasa": {
+      "en": "Lhasa"
+    },
+    "lbl.meroe": {
+      "en": "Meroë"
+    },
+    "lbl.timbuktu": {
+      "en": "Timbuktu"
+    },
+    "lbl.vienna": {
+      "en": "Vienna"
+    },
+    "lbl.khanbaliq": {
+      "en": "Khanbaliq (Beijing)"
+    },
+    "rome.ports": {
+      "en": "ORBIS adds {0} sea and river links, {1} km, and {2} ports."
+    },
+    "connecting.kinds": {
+      "en": "Caravan roads, mountain passes, steppe and river routes and the Indian Ocean close the gaps between the networks."
+    },
+    "tab.path": {
+      "en": "Path"
+    },
+    "tab.corr": {
+      "en": "Corridors"
+    },
+    "r.nets": {
+      "en": "Networks"
+    },
+    "x.ovl": {
+      "en": "Hide al-Thurayya routes along Itiner-e roads"
+    },
+    "x.ovlpct": {
+      "en": "Overlap at least"
+    },
+    "x.ovlpct.v": {
+      "en": "{0}% ({1} segments)"
+    },
+    "x.time": {
+      "en": "Time filter"
+    },
+    "x.year": {
+      "en": "Year"
+    },
+    "x.bce": {
+      "en": "{0} BCE"
+    },
+    "x.ce": {
+      "en": "{0} CE"
+    },
+    "x.time.note": {
+      "en": "Only {0} Roman road segments are dated (mostly by milestones). A segment dated after the year, or ending before it, is hidden; undated routes stay."
+    },
+    "p.sea": {
+      "en": "Sea routes"
+    },
+    "p.river": {
+      "en": "Rivers"
+    },
+    "p.hyp": {
+      "en": "Hypothetical roads"
+    },
+    "p.conn": {
+      "en": "Connecting routes"
+    },
+    "p.kml": {
+      "en": "Base Maps KML routes"
+    },
+    "p.title": {
+      "en": "Shortest route"
+    },
+    "p.sub": {
+      "en": "The shortest way in km over every network. Choose two places on the globe (From, then To) or type their names."
+    },
+    "p.sub.xr": {
+      "en": "The shortest way in km over every network. Point at two places on the globe (From, then To), or press an end and type."
+    },
+    "p.from": {
+      "en": "From"
+    },
+    "p.to": {
+      "en": "To"
+    },
+    "p.hint": {
+      "en": "type a place"
+    },
+    "p.search": {
+      "en": "Type a place name"
+    },
+    "p.allow": {
+      "en": "Allow"
+    },
+    "p.go": {
+      "en": "Find route"
+    },
+    "p.swap": {
+      "en": "Swap"
+    },
+    "p.clear": {
+      "en": "Clear"
+    },
+    "p.miss": {
+      "en": "No place called “{0}”."
+    },
+    "p.err.same": {
+      "en": "From and To are the same place."
+    },
+    "p.err.none": {
+      "en": "No connection found with these options."
+    },
+    "p.choose": {
+      "en": "Choose where the route starts."
+    },
+    "p.choose.to": {
+      "en": "Now choose where it ends."
+    },
+    "p.km": {
+      "en": "{0} km"
+    },
+    "p.sum": {
+      "en": "{0} segments: {1}"
+    },
+    "p.share": {
+      "en": "{0} {1} km"
+    },
+    "p.leg.km": {
+      "en": "{0} km"
+    },
+    "p.more": {
+      "en": "{0} more legs"
+    },
+    "kbd.from": {
+      "en": "From where?"
+    },
+    "kbd.to": {
+      "en": "To where?"
+    },
+    "n.links": {
+      "en": "{0} links"
+    },
+    "c.title": {
+      "en": "Connecting routes"
+    },
+    "c.sub": {
+      "en": "{0} routes drawn through attested oases, passes and ports; their alignments are approximate at corridor scale. Press one to light it and fly to it."
+    },
+    "c.all": {
+      "en": "All"
+    },
+    "c.km": {
+      "en": "{0} km"
+    },
+    "c.prev": {
+      "en": "‹ Back"
+    },
+    "c.page": {
+      "en": "{0} / {1}"
+    },
+    "c.next": {
+      "en": "More ›"
+    },
+    "c.sel": {
+      "en": "{0} · {1}"
+    },
+    "c.choose": {
+      "en": "No route lit."
+    },
+    "c.clear": {
+      "en": "Clear"
+    },
+    "sel.from": {
+      "en": "Route from here"
+    },
+    "sel.to": {
+      "en": "Route to here"
+    }
+  }
+}

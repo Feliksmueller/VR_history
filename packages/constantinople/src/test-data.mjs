@@ -108,7 +108,9 @@ ok(edgesOk, 'every link joins two people and names a relation');
 ok(EM.rels.every((r, i) => r.links === perRel[i]), 'each relation\'s links as elites_meta.js counts them', perRel.join(' '));
 const setSrc = fs.readFileSync(path.join(here, 'sets', 'elites.js'), 'utf8');
 ok(EM.rels.every(r => setSrc.includes(`key: '${r.key}'`)) && EM.rels.map(r => setSrc.indexOf(`key: '${r.key}'`)).every((v, i, a) => !i || v > a[i - 1]), 'the set lists the relations in the file\'s order');
-ok(EJ.layouts.length === EM.layouts.length && EJ.layouts.every((l, i) => l.key === EM.layouts[i] && l.pos.length === 3 * NP && l.pos.every(Number.isFinite)), `five layouts (${EM.layouts.join(', ')}), a finite point each person`);
+ok(EJ.layouts.length === EM.layouts.length && EJ.layouts.every((l, i) => l.key === EM.layouts[i] && l.pos.length === 3 * NP && l.pos.every(Number.isFinite)), `${EM.layouts.length} layouts (${EM.layouts.join(', ')}), a finite point each person`);
+ok(['web', 'relation', 'roles', 'springnd'].every(k => EM.layouts.includes(k)) && EM.layouts.length === 4 && EM.dims && EM.dims.springnd >= 3,
+  'the four layouts the story names, and the dimension the notebook chose for the UMAP one', JSON.stringify(EM.layouts) + ' ' + JSON.stringify(EM.dims));
 ok(EJ.layouts.every(l => { let m = 0; for (const v of l.pos) m = Math.max(m, Math.abs(v)); return m < 3000; }), 'every layout stays within three radii (pos in thousandths)');
 console.log(bad ? `${n - bad} of ${n} checks passed, ${bad} FAILED` : `${n} of ${n} checks passed`);
 process.exit(bad ? 1 : 0);

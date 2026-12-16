@@ -1,45 +1,13 @@
 {
   "api": 1,
   "order": [
-    "airports",
     "geometric-networks",
     "empire-network",
     "roman-roads",
-    "constantinople",
-    "flock"
+    "afroeurasian-mobility-atlas",
+    "constantinople"
   ],
   "packages": [
-    {
-      "key": "airports",
-      "api": 1,
-      "version": "1.0.0",
-      "title": "Airports",
-      "kick": "Network theory",
-      "col": "#46d9ff",
-      "desc": "3,214 airports and 18,858 routes. Hubs, communities, shortest paths and what happens when airports close.",
-      "len": "Story 3:51 · globe",
-      "page": "Network theory, told with the world's airports",
-      "brand": "Network theory",
-      "sub": "told with the world's airports",
-      "aria": "Interactive globe of the world airline network",
-      "thing": "globe",
-      "loading": "Plotting 3,214 airports and 18,858 routes",
-      "authors": "The app's authors",
-      "life": false,
-      "list": "stories",
-      "minis": "minis.js",
-      "icon": "airports.globe",
-      "needs": 350,
-      "engine": 1,
-      "fp": "ce67adbd73ff12e6",
-      "bytes": 5072219,
-      "files": {
-        "audio/narration.mp3": "5f4b1b8b4f230902",
-        "main.js": "1301381aad172e20",
-        "minis.js": "4805c60d479a71d1",
-        "story.json": "49f5175a6ae08e4f"
-      }
-    },
     {
       "key": "geometric-networks",
       "api": 1,
@@ -99,6 +67,38 @@
       }
     },
     {
+      "key": "afroeurasian-mobility-atlas",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "AfroEurAsian Mobility Atlas",
+      "kick": "Routes across Afro-Eurasia",
+      "col": "#d9a441",
+      "desc": "Roman roads and sea lanes, Caliphate, Ming and Silk Road routes, journeys and empires on one globe: how Afro-Eurasia was connected.",
+      "authors": "Felix Müller and Johannes Preiser-Kapeller",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "a3ff6d5af1af4a84",
+      "bytes": 1579812,
+      "files": {
+        "PLAN.md": "c28ff51d124bd994",
+        "data/areas.json": "a067bbb14e555579",
+        "data/edges_caliphate.bin": "e3ae3510cdcfbb59",
+        "data/edges_connecting.bin": "3f2adbc3e374c8d3",
+        "data/edges_connector.bin": "fe6a7e8cae8c2e34",
+        "data/edges_kml.bin": "51afffd3cfb63d50",
+        "data/edges_ming.bin": "655e59b0fbdd881a",
+        "data/edges_rome.bin": "443d50c5a751f385",
+        "data/itineraries.json": "93c348c0756c3294",
+        "data/nodes.bin": "d5f8105c47f8c982",
+        "data/nodes_shown.json": "17959af8d15a5402",
+        "data/places.json": "f4a88bcbfe9b440b",
+        "img/relief.jpg": "9a6ca4bfefa81d16",
+        "main.js": "c5ec8b77259d631e",
+        "story.json": "fa03fa9428a1b829"
+      }
+    },
+    {
       "key": "constantinople",
       "api": 1,
       "version": "0.1.0",
@@ -112,19 +112,50 @@
       "list": "stories",
       "needs": 350,
       "engine": 1,
-      "fp": "0ec65af0b2f5d5d9",
-      "bytes": 8822925,
+      "fp": "e918ae75542c6cbc",
+      "bytes": 8796791,
       "files": {
         "data/city.bin": "8b989baee017098a",
-        "data/elites.json": "8b287d8473766b66",
+        "data/elites.json": "081eb49748db7853",
         "data/tex/aqueduct.jpg": "f41079bc8e776cb6",
         "data/tex/churches.jpg": "34cdc858a80412b1",
         "data/tex/fora.jpg": "06e5415479404f39",
         "data/tex/houses.jpg": "61fb33a7a92fcd1d",
         "data/tex/palace.jpg": "f73f6dd6baad43f1",
         "data/tex/walls.jpg": "a498749f625e6bbd",
-        "main.js": "c422465acada2546",
+        "main.js": "122f1601ad4c60c4",
         "story.json": "4810b48117b92838"
+      }
+    },
+    {
+      "key": "airports",
+      "api": 1,
+      "version": "1.0.0",
+      "title": "Airports",
+      "kick": "Network theory",
+      "col": "#46d9ff",
+      "desc": "3,214 airports and 18,858 routes. Hubs, communities, shortest paths and what happens when airports close.",
+      "len": "Story 3:51 · globe",
+      "page": "Network theory, told with the world's airports",
+      "brand": "Network theory",
+      "sub": "told with the world's airports",
+      "aria": "Interactive globe of the world airline network",
+      "thing": "globe",
+      "loading": "Plotting 3,214 airports and 18,858 routes",
+      "authors": "The app's authors",
+      "life": false,
+      "list": "hidden",
+      "minis": "minis.js",
+      "icon": "airports.globe",
+      "needs": 350,
+      "engine": 1,
+      "fp": "af056b4a19322c90",
+      "bytes": 5072218,
+      "files": {
+        "audio/narration.mp3": "5f4b1b8b4f230902",
+        "main.js": "1301381aad172e20",
+        "minis.js": "4805c60d479a71d1",
+        "story.json": "b400b5c9365c39db"
       }
     },
     {
@@ -144,18 +175,18 @@
       "loading": "Gathering the flock",
       "authors": "The app's authors",
       "life": true,
-      "list": "stories",
+      "list": "hidden",
       "minis": "minis.js",
       "icon": "flock.flock",
       "needs": 321,
       "engine": 1,
-      "fp": "88c4159e33f843df",
-      "bytes": 872945,
+      "fp": "6acaa8a65268193f",
+      "bytes": 872944,
       "files": {
         "audio/narration.mp3": "e8062c756dc05e94",
         "main.js": "59cfa38cd1961fb4",
         "minis.js": "4bd2057c99d1f758",
-        "story.json": "6c657dc22c063059"
+        "story.json": "66b6d875a85557d1"
       }
     }
   ]

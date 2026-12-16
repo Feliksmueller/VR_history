@@ -1,0 +1,1318 @@
+{
+  "v": 1,
+  "about": "The atlas's ten chapters and their timed changes (tools/engine/SPEC.md, \"The timeline as data\"): Afro-Eurasia, Rome (main, secondary and hypothetical roads, then ORBIS's sea routes and rivers), the Caliphate, Ming China, the connecting routes, the regional (KML) routes region by region, one network, the three journeys drawn as travelled, the empires, explore mode. The route types are earth_t<i> (i: sets/data.js's styles), the node layers earth_n<k>, the overlays earth_j<k>, earth_jt, earth_a<k>, earth_p<k>. Every number the panel quotes comes from the data (e3_story.js), none is typed here.",
+  "chapters": [
+    {
+      "key": "title",
+      "name": "Afro-Eurasia",
+      "a": 0,
+      "b": 16
+    },
+    {
+      "key": "rome",
+      "name": "Rome",
+      "a": 16,
+      "b": 50
+    },
+    {
+      "key": "caliphate",
+      "name": "The Caliphate",
+      "a": 50,
+      "b": 74
+    },
+    {
+      "key": "ming",
+      "name": "Ming China",
+      "a": 74,
+      "b": 94
+    },
+    {
+      "key": "connecting",
+      "name": "Connecting routes",
+      "a": 94,
+      "b": 120
+    },
+    {
+      "key": "kml",
+      "name": "Regional routes",
+      "a": 120,
+      "b": 152
+    },
+    {
+      "key": "network",
+      "name": "One network",
+      "a": 152,
+      "b": 176
+    },
+    {
+      "key": "journeys",
+      "name": "Journeys",
+      "a": 176,
+      "b": 208
+    },
+    {
+      "key": "empires",
+      "name": "Empires",
+      "a": 208,
+      "b": 228
+    },
+    {
+      "key": "explore",
+      "name": "Explore",
+      "a": 228,
+      "b": 240
+    }
+  ],
+  "start": {
+    "earth_t0": 0,
+    "earth_t1": 0,
+    "earth_t2": 0,
+    "earth_t3": 0,
+    "earth_t4": 0,
+    "earth_t5": 0,
+    "earth_t6": 0,
+    "earth_t7": 0,
+    "earth_t8": 0,
+    "earth_t9": 0,
+    "earth_t10": 0,
+    "earth_t11": 0,
+    "earth_t12": 0,
+    "earth_t13": 0,
+    "earth_t14": 0,
+    "earth_t15": 0,
+    "earth_t16": 0,
+    "earth_t17": 0,
+    "earth_t18": 0,
+    "earth_t19": 0,
+    "earth_t20": 0,
+    "earth_t21": 0,
+    "earth_t22": 0,
+    "earth_t23": 0,
+    "earth_t24": 0,
+    "earth_t25": 0,
+    "earth_n0": 0,
+    "earth_n1": 0,
+    "earth_n2": 0,
+    "earth_n3": 0,
+    "earth_n4": 0,
+    "earth_n5": 0,
+    "earth_n6": 0,
+    "earth_j0": 0,
+    "earth_a0": 0,
+    "earth_j1": 0,
+    "earth_a1": 0,
+    "earth_j2": 0,
+    "earth_a2": 0,
+    "earth_p0": 0,
+    "earth_p1": 0,
+    "earth_p2": 0,
+    "earth_p3": 0,
+    "earth_p4": 0,
+    "earth_p5": 0,
+    "earth_p6": 0,
+    "earth_p7": 0,
+    "earth_p8": 0,
+    "earth_p9": 0,
+    "earth_p10": 0,
+    "earth_p11": 0,
+    "earth_jt": 1,
+    "earth_ra": 1,
+    "earth_w": 1,
+    "earth_ns": 1
+  },
+  "narration": {
+    "about": "The narration's timing (tools/engine/SPEC.md, \"The narration as data\"): sync, [time in the recording, story time] pairs, by which the story is stretched to its voice, and ends, where each chapter's words end in the recording (seconds by chapter key; a slideshow stop lets the voice finish there). node tools/voice/narrate.mjs afroeurasian-mobility-atlas writes both from a synthetic voice, with audio/narration.mp3 (tools/voice/README.md). Before that the story keeps its own clock: one pair at its start and one at its end, [[0, 0], [its end, its end]], and no ends; the last pair is the last chapter's end (the build checks it), so change it with the chapters.",
+    "sync": [
+      [
+        0,
+        0
+      ],
+      [
+        240,
+        240
+      ]
+    ],
+    "ends": {}
+  },
+  "ev": [
+    {
+      "t": 0,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": -25
+    },
+    {
+      "t": 0.2,
+      "on": "earth",
+      "what": "show",
+      "dur": 1.8
+    },
+    {
+      "t": 0.6,
+      "on": "panel",
+      "what": "line",
+      "line": "title.title"
+    },
+    {
+      "t": 1.6,
+      "on": "panel",
+      "what": "line",
+      "line": "title.lede"
+    },
+    {
+      "t": 4,
+      "on": "panel",
+      "what": "line",
+      "line": "title.intro"
+    },
+    {
+      "t": 9,
+      "on": "panel",
+      "what": "line",
+      "line": "title.credits"
+    },
+    {
+      "t": 13,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 0,
+      "ease": "spin"
+    },
+    {
+      "t": 16.5,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.title"
+    },
+    {
+      "t": 17,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "med",
+      "spin": 0
+    },
+    {
+      "t": 18,
+      "on": "earth_t0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the main roads"
+    },
+    {
+      "t": 18,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.main"
+    },
+    {
+      "t": 18,
+      "on": "sound",
+      "what": "cue",
+      "name": "grow",
+      "set": "earth",
+      "at": "rome",
+      "opt": {
+        "gain": 0.35,
+        "dur": 4
+      },
+      "note": "the main roads spread"
+    },
+    {
+      "t": 19,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "rome",
+      "html": "{lbl.rome}",
+      "dur": 14,
+      "cls": "amb"
+    },
+    {
+      "t": 25,
+      "on": "earth_t1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the secondary roads"
+    },
+    {
+      "t": 25,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.sec"
+    },
+    {
+      "t": 31,
+      "on": "earth_t2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the hypothetical roads"
+    },
+    {
+      "t": 31,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.hyp"
+    },
+    {
+      "t": 37,
+      "on": "earth_t4",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "ORBIS: the sea routes and rivers"
+    },
+    {
+      "t": 37,
+      "on": "earth_t5",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 37,
+      "on": "earth_t6",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 37,
+      "on": "earth_t7",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 37,
+      "on": "earth_t8",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 37,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.orbis"
+    },
+    {
+      "t": 38,
+      "on": "earth_n4",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Roman ports"
+    },
+    {
+      "t": 38,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "constantinople",
+      "html": "{lbl.constantinople}",
+      "dur": 11,
+      "cls": "amb"
+    },
+    {
+      "t": 39,
+      "on": "panel",
+      "what": "line",
+      "line": "rome.ports"
+    },
+    {
+      "t": 47,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "med",
+      "spin": 8,
+      "ease": "spin"
+    },
+    {
+      "t": 50.5,
+      "on": "panel",
+      "what": "line",
+      "line": "caliphate.title"
+    },
+    {
+      "t": 52,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "east",
+      "spin": 0
+    },
+    {
+      "t": 52,
+      "on": "earth_t3",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the Thurayya routes"
+    },
+    {
+      "t": 52,
+      "on": "panel",
+      "what": "line",
+      "line": "caliphate.routes"
+    },
+    {
+      "t": 52,
+      "on": "sound",
+      "what": "cue",
+      "name": "grow",
+      "set": "earth",
+      "at": "baghdad",
+      "opt": {
+        "gain": 0.35,
+        "dur": 4
+      }
+    },
+    {
+      "t": 53,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "baghdad",
+      "html": "{lbl.baghdad}",
+      "dur": 14,
+      "cls": "amb"
+    },
+    {
+      "t": 57,
+      "on": "earth_n2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Thurayya settlements"
+    },
+    {
+      "t": 57,
+      "on": "panel",
+      "what": "line",
+      "line": "caliphate.settle"
+    },
+    {
+      "t": 62,
+      "on": "earth_n4",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 3,
+      "note": "the Roman ports go again"
+    },
+    {
+      "t": 63,
+      "on": "earth_t20",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the junction links to Rome"
+    },
+    {
+      "t": 63,
+      "on": "panel",
+      "what": "line",
+      "line": "caliphate.junction"
+    },
+    {
+      "t": 71,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "east",
+      "spin": 6,
+      "ease": "spin"
+    },
+    {
+      "t": 74.5,
+      "on": "panel",
+      "what": "line",
+      "line": "ming.title"
+    },
+    {
+      "t": 76,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "china",
+      "spin": 0
+    },
+    {
+      "t": 76,
+      "on": "earth_t9",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the Ming routes"
+    },
+    {
+      "t": 76,
+      "on": "earth_t10",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 76,
+      "on": "earth_t11",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 76,
+      "on": "panel",
+      "what": "line",
+      "line": "ming.routes"
+    },
+    {
+      "t": 76,
+      "on": "sound",
+      "what": "cue",
+      "name": "grow",
+      "set": "earth",
+      "at": "xian",
+      "opt": {
+        "gain": 0.3,
+        "dur": 4
+      }
+    },
+    {
+      "t": 77,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "xian",
+      "html": "{lbl.xian}",
+      "dur": 12,
+      "cls": "amb"
+    },
+    {
+      "t": 82,
+      "on": "earth_n3",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Ming stations"
+    },
+    {
+      "t": 82,
+      "on": "panel",
+      "what": "line",
+      "line": "ming.stations"
+    },
+    {
+      "t": 91,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "china",
+      "spin": 6,
+      "ease": "spin"
+    },
+    {
+      "t": 92,
+      "on": "earth_n3",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2,
+      "note": "the stations go again"
+    },
+    {
+      "t": 94.5,
+      "on": "panel",
+      "what": "line",
+      "line": "connecting.title"
+    },
+    {
+      "t": 96,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "central",
+      "spin": 0
+    },
+    {
+      "t": 96,
+      "on": "earth_t12",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the connecting routes"
+    },
+    {
+      "t": 96,
+      "on": "earth_t13",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 96,
+      "on": "earth_t14",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 96,
+      "on": "earth_t15",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 96,
+      "on": "earth_t16",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 96,
+      "on": "panel",
+      "what": "line",
+      "line": "connecting.routes"
+    },
+    {
+      "t": 96,
+      "on": "sound",
+      "what": "cue",
+      "name": "link",
+      "set": "earth",
+      "at": "samarkand",
+      "opt": {
+        "gain": 0.35
+      }
+    },
+    {
+      "t": 97,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "samarkand",
+      "html": "{lbl.samarkand}",
+      "dur": 14,
+      "cls": "amb"
+    },
+    {
+      "t": 99,
+      "on": "panel",
+      "what": "line",
+      "line": "connecting.kinds"
+    },
+    {
+      "t": 103,
+      "on": "earth_t22",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "their junction links"
+    },
+    {
+      "t": 103,
+      "on": "earth_n1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "their places and passes"
+    },
+    {
+      "t": 103,
+      "on": "panel",
+      "what": "line",
+      "line": "connecting.places"
+    },
+    {
+      "t": 109,
+      "on": "panel",
+      "what": "line",
+      "line": "connecting.status"
+    },
+    {
+      "t": 117,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "central",
+      "spin": 10,
+      "ease": "spin"
+    },
+    {
+      "t": 120,
+      "on": "earth_t17",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4,
+      "note": "the regional routes"
+    },
+    {
+      "t": 120,
+      "on": "earth_t18",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 120,
+      "on": "earth_t19",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 120,
+      "on": "earth_t21",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 4
+    },
+    {
+      "t": 120.5,
+      "on": "panel",
+      "what": "line",
+      "line": "kml.title"
+    },
+    {
+      "t": 122,
+      "on": "earth_n0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "their named places"
+    },
+    {
+      "t": 122,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "india",
+      "spin": 0
+    },
+    {
+      "t": 122,
+      "on": "panel",
+      "what": "line",
+      "line": "kml.routes"
+    },
+    {
+      "t": 124,
+      "on": "earth_p0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2,
+      "note": "India, Tibet and South-East Asia: its places"
+    },
+    {
+      "t": 124,
+      "on": "panel",
+      "what": "line",
+      "line": "kml.india"
+    },
+    {
+      "t": 125,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "lhasa",
+      "html": "{lbl.lhasa}",
+      "dur": 8,
+      "cls": "amb"
+    },
+    {
+      "t": 130,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "india",
+      "spin": 4,
+      "ease": "spin"
+    },
+    {
+      "t": 132,
+      "on": "earth_p0",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 133,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "nile",
+      "spin": 0
+    },
+    {
+      "t": 134,
+      "on": "earth_p1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2,
+      "note": "the Nile, Ethiopia and Sudan: its places"
+    },
+    {
+      "t": 134,
+      "on": "panel",
+      "what": "line",
+      "line": "kml.nile"
+    },
+    {
+      "t": 135,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "meroe",
+      "html": "{lbl.meroe}",
+      "dur": 8,
+      "cls": "amb"
+    },
+    {
+      "t": 140,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "nile",
+      "spin": 4,
+      "ease": "spin"
+    },
+    {
+      "t": 142,
+      "on": "earth_p1",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 143,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "mali",
+      "spin": 0
+    },
+    {
+      "t": 144,
+      "on": "earth_p2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 2,
+      "note": "Mali and the Sahara: its places"
+    },
+    {
+      "t": 144,
+      "on": "panel",
+      "what": "line",
+      "line": "kml.mali"
+    },
+    {
+      "t": 145,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "timbuktu",
+      "html": "{lbl.timbuktu}",
+      "dur": 7,
+      "cls": "amb"
+    },
+    {
+      "t": 150,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "mali",
+      "spin": 4,
+      "ease": "spin"
+    },
+    {
+      "t": 150,
+      "on": "earth_p2",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 152.5,
+      "on": "panel",
+      "what": "line",
+      "line": "network.title"
+    },
+    {
+      "t": 154,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": -10
+    },
+    {
+      "t": 154,
+      "on": "panel",
+      "what": "line",
+      "line": "network.joined"
+    },
+    {
+      "t": 154,
+      "on": "earth_n5",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the gazetteer places"
+    },
+    {
+      "t": 154,
+      "on": "sound",
+      "what": "cue",
+      "name": "spark",
+      "set": "earth",
+      "at": "centre",
+      "opt": {
+        "gain": 0.3
+      }
+    },
+    {
+      "t": 158,
+      "on": "panel",
+      "what": "line",
+      "line": "network.rome"
+    },
+    {
+      "t": 159.2,
+      "on": "panel",
+      "what": "line",
+      "line": "network.orbis"
+    },
+    {
+      "t": 160.4,
+      "on": "panel",
+      "what": "line",
+      "line": "network.caliphate"
+    },
+    {
+      "t": 161.6,
+      "on": "panel",
+      "what": "line",
+      "line": "network.ming"
+    },
+    {
+      "t": 162.8,
+      "on": "panel",
+      "what": "line",
+      "line": "network.connecting"
+    },
+    {
+      "t": 164,
+      "on": "panel",
+      "what": "line",
+      "line": "network.kml"
+    },
+    {
+      "t": 174,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 12,
+      "ease": "spin"
+    },
+    {
+      "t": 176.4,
+      "on": "earth_jt",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 0.4,
+      "note": "the journeys back to their start, while hidden"
+    },
+    {
+      "t": 176.5,
+      "on": "panel",
+      "what": "line",
+      "line": "journeys.title"
+    },
+    {
+      "t": 177,
+      "on": "earth_ra",
+      "what": "ramp",
+      "from": 1,
+      "to": 0.35,
+      "dur": 3,
+      "note": "the routes fade under the journeys"
+    },
+    {
+      "t": 177,
+      "on": "earth_n0",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2,
+      "note": "and the places go"
+    },
+    {
+      "t": 177,
+      "on": "earth_n1",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 177,
+      "on": "earth_n2",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 177,
+      "on": "earth_n5",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 177,
+      "on": "earth_j0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 1,
+      "note": "the journeys shown"
+    },
+    {
+      "t": 177,
+      "on": "earth_j1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 1
+    },
+    {
+      "t": 177,
+      "on": "earth_j2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 1
+    },
+    {
+      "t": 178,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "med",
+      "spin": 0
+    },
+    {
+      "t": 178,
+      "on": "earth_jt",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 24,
+      "note": "the journeys travelled"
+    },
+    {
+      "t": 178,
+      "on": "sound",
+      "what": "cue",
+      "name": "whoosh",
+      "set": "earth",
+      "at": "vienna",
+      "opt": {
+        "gain": 0.35
+      },
+      "note": "they set out"
+    },
+    {
+      "t": 178,
+      "on": "panel",
+      "what": "line",
+      "line": "journeys.theo"
+    },
+    {
+      "t": 179,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "vienna",
+      "html": "{lbl.vienna}",
+      "dur": 10,
+      "cls": "amb"
+    },
+    {
+      "t": 182,
+      "on": "panel",
+      "what": "line",
+      "line": "journeys.rudolf"
+    },
+    {
+      "t": 185,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "med",
+      "spin": 0,
+      "ease": "spin"
+    },
+    {
+      "t": 186,
+      "on": "panel",
+      "what": "line",
+      "line": "journeys.odorico"
+    },
+    {
+      "t": 189,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 0
+    },
+    {
+      "t": 196,
+      "on": "labels",
+      "what": "label",
+      "set": "earth",
+      "at": "khanbaliq",
+      "html": "{lbl.khanbaliq}",
+      "dur": 10,
+      "cls": "amb"
+    },
+    {
+      "t": 205,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 6,
+      "ease": "spin"
+    },
+    {
+      "t": 208,
+      "on": "earth_j0",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 208,
+      "on": "earth_j1",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 208,
+      "on": "earth_j2",
+      "what": "ramp",
+      "from": 1,
+      "to": 0,
+      "dur": 2
+    },
+    {
+      "t": 208,
+      "on": "earth_ra",
+      "what": "ramp",
+      "from": 0.35,
+      "to": 1,
+      "dur": 3
+    },
+    {
+      "t": 208,
+      "on": "earth_n0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the places back"
+    },
+    {
+      "t": 208,
+      "on": "earth_n1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3
+    },
+    {
+      "t": 208,
+      "on": "earth_n2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3
+    },
+    {
+      "t": 208,
+      "on": "earth_n5",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3
+    },
+    {
+      "t": 208.5,
+      "on": "panel",
+      "what": "line",
+      "line": "empires.title"
+    },
+    {
+      "t": 210,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": -10
+    },
+    {
+      "t": 210,
+      "on": "earth_a2",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Achaemenid Empire"
+    },
+    {
+      "t": 210,
+      "on": "panel",
+      "what": "line",
+      "line": "empires.achaemenid"
+    },
+    {
+      "t": 214,
+      "on": "earth_a1",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Han dynasty"
+    },
+    {
+      "t": 214,
+      "on": "panel",
+      "what": "line",
+      "line": "empires.han"
+    },
+    {
+      "t": 218,
+      "on": "earth_a0",
+      "what": "ramp",
+      "from": 0,
+      "to": 1,
+      "dur": 3,
+      "note": "the Mongol Empire"
+    },
+    {
+      "t": 218,
+      "on": "panel",
+      "what": "line",
+      "line": "empires.mongol"
+    },
+    {
+      "t": 218,
+      "on": "sound",
+      "what": "cue",
+      "name": "rise",
+      "set": "earth",
+      "at": "samarkand",
+      "opt": {
+        "gain": 0.3
+      }
+    },
+    {
+      "t": 225,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 8,
+      "ease": "spin"
+    },
+    {
+      "t": 228.5,
+      "on": "panel",
+      "what": "line",
+      "line": "explore.title"
+    },
+    {
+      "t": 229,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 8
+    },
+    {
+      "t": 229.5,
+      "on": "panel",
+      "what": "line",
+      "line": "explore.what"
+    },
+    {
+      "t": 231,
+      "on": "panel",
+      "what": "line",
+      "line": "explore.go"
+    },
+    {
+      "t": 240,
+      "on": "camera",
+      "what": "cam",
+      "set": "earth",
+      "view": "whole",
+      "spin": 0,
+      "ease": "spin"
+    }
+  ]
+}
