@@ -142,13 +142,13 @@
       "list": "stories",
       "needs": 350,
       "engine": 1,
-      "fp": "fbc244875d857767",
-      "bytes": 2519481,
+      "fp": "60fb10347bc52c98",
+      "bytes": 2587406,
       "files": {
-        "data/ground.jpg": "0de2a5234529757b",
-        "data/land.bin": "e00463e63e4f418e",
+        "data/ground.jpg": "04557f503769c1d0",
+        "data/land.bin": "607477282c700c54",
         "data/mask.png": "52a178dd02c507c3",
-        "main.js": "dfcabe963065d5d4",
+        "main.js": "e0b441e20aece272",
         "story.json": "aebff7f207fb7e9b"
       }
     },

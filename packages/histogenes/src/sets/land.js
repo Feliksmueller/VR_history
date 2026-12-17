@@ -180,7 +180,7 @@ void main() {
   // ---- the trees: broadleaf, conifer, poplar
   const TA = A.trees || new Uint16Array(0), nT = TA.length / 4;
   // (made by hand, flat faces: three's cones give two triangles a side even where the top closes)
-  const spire = (rings) => {   // rings: [y, r] from the bottom up; n sides; the first and last r 0
+  const spire = (rings, color) => {   // rings: [y, r] from the bottom up; n sides; the first and last r 0
     const n = 5, v = [];
     for (let j = 0; j + 1 < rings.length; j++) for (let i = 0; i < n; i++) {
       const a0 = i / n * 6.2832, a1 = (i + 1) / n * 6.2832, [y0, r0] = rings[j], [y1, r1] = rings[j + 1];
@@ -190,7 +190,7 @@ void main() {
     }
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(v), 3)); g.computeVertexNormals();
-    return K.paint(g, '#ffffff');
+    return K.paint(g, color || '#ffffff');
   };
   const crown = spire([[0, 0], [0.45, 1], [1, 0]]), cone = spire([[0, 1], [1, 0]]);
   const tcount = [0, 0, 0];
@@ -324,35 +324,110 @@ void main() { float a = smoothstep(vG - 0.02, vG, uShow * 1.02); if (a < 0.01) d
     bx([x + 0.215, 0.085, 0.012], [0.006, 0.016, 0.004], '#e8e0cc'), bx([x + 0.215, 0.085, -0.012], [0.006, 0.016, 0.004], '#e8e0cc')];
   const horse = (col) => [bx([0, 0.06, 0], [0.085, 0.034, 0.03], col), bx([0, 0.022, 0], [0.07, 0.044, 0.022], '#3a2a1c'), bx([0.045, 0.085, 0], [0.022, 0.04, 0.02], col), bx([0.065, 0.1, 0], [0.036, 0.018, 0.018], col)];
   const wheel = (x, z) => part(new THREE.CylinderGeometry(0.026, 0.026, 0.008, 10), '#4f3a26', { x, y: 0.026, z, r: [Math.PI / 2, 0, 0] });
+  const leg = (x, y, z, w, h, d, col) => bx([x, y, z], [w, h, d], col);
+  const donkey = (x) => [bx([x, 0.036, 0], [0.05, 0.022, 0.02], '#7d7266'), bx([x, 0.013, 0], [0.04, 0.026, 0.014], '#4a4038'), bx([x + 0.03, 0.05, 0], [0.016, 0.022, 0.012], '#7d7266'),
+    bx([x + 0.042, 0.052, 0], [0.022, 0.012, 0.011], '#8f877a'), bx([x + 0.03, 0.068, 0.004], [0.004, 0.016, 0.003], '#5a5048'), bx([x + 0.03, 0.068, -0.004], [0.004, 0.016, 0.003], '#5a5048'),
+    bx([x, 0.044, 0.017], [0.03, 0.022, 0.012], '#a8783e'), bx([x, 0.044, -0.017], [0.03, 0.022, 0.012], '#c9b48a'), bx([x - 0.002, 0.058, 0], [0.026, 0.012, 0.03], '#8a5a34')];
   const SHAPES = {
     cart: K.merge([bx([0, 0.05, 0], [0.12, 0.035, 0.065], '#9a7448'), bx([0, 0.075, 0], [0.11, 0.02, 0.06], '#d9c38a'), bx([0.085, 0.045, 0], [0.06, 0.008, 0.008], '#6b4e30'),
       ...ox(0), wheel(0, 0.04), wheel(0, -0.04), ...person(0.06, 0.03, '#6b5a45')]),
     rider: K.merge([...horse('#6b4a2e'), ...person(0, 0, '#8a3b2a').map(g => g.translate(0, 0.07, 0))]),
     walkers: K.merge([...person(0, 0.012, '#7a6a4a'), ...person(-0.035, -0.012, '#5a6a7a'), bx([-0.035, 0.05, -0.024], [0.02, 0.024, 0.014], '#8a6a3c')]),
+    donkeys: K.merge([...donkey(0), ...donkey(-0.068), ...donkey(-0.136), ...person(0.065, 0.018, '#6a5a3a'), bx([0.072, 0.04, 0.026], [0.003, 0.06, 0.003], '#5a3e24')]),
     boat: K.merge([bx([0, 0.008, 0], [0.15, 0.016, 0.045], '#7a5534'), bx([0.08, 0.012, 0], [0.02, 0.012, 0.03], '#6a4a2c'), ...person(0.02, 0, '#7a6a4a'), ...person(-0.04, 0, '#5a5a6a')]),
     barge: K.merge([bx([0, 0.01, 0], [0.24, 0.02, 0.07], '#6e4c2e'), bx([0.02, 0.03, 0], [0.09, 0.022, 0.05], '#c8ad86'), bx([-0.04, 0.09, 0], [0.005, 0.16, 0.005], '#4a3a2a'),
       bx([-0.04, 0.11, 0.004], [0.06, 0.08, 0.003], '#efe6d0'), ...person(-0.1, 0, '#7a6a4a')]),
     sheep: K.merge([bx([0, 0.024, 0], [0.045, 0.026, 0.03], '#f1ebe0'), bx([0, 0.006, 0], [0.034, 0.012, 0.02], '#4a4038'), bx([0.028, 0.03, 0], [0.018, 0.016, 0.016], '#3c342e')]),
-    cattle: K.merge([bx([0, 0.05, 0], [0.075, 0.03, 0.026], '#7a4a2a'), bx([0, 0.018, 0], [0.062, 0.036, 0.02], '#5a3620'), bx([0.036, 0.07, 0], [0.02, 0.03, 0.018], '#7a4a2a'), bx([0.054, 0.08, 0], [0.032, 0.016, 0.016], '#6a3e22')]),
+    cattle: K.merge([bx([0, 0.05, 0], [0.075, 0.03, 0.026], '#7a4a2a'), bx([0, 0.018, 0], [0.062, 0.036, 0.02], '#5a3620'), bx([0.036, 0.07, 0], [0.02, 0.03, 0.018], '#7a4a2a'), bx([0.054, 0.08, 0], [0.032, 0.016, 0.016], '#6a3e22'),
+      bx([0.05, 0.092, 0], [0.006, 0.004, 0.034], '#e0d6c0')]),
     herder: K.merge([...person(0, 0, '#6b5a45', 1.1), bx([0.014, 0.04, 0.012], [0.004, 0.075, 0.004], '#5a3e24')]),
-    bird: K.paint(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([0.02, 0, 0, -0.01, 0.012, 0.05, -0.004, 0, 0, 0.02, 0, 0, -0.004, 0, 0, -0.01, 0.012, -0.05]), 3)), '#2c2a28'),
+    dog: K.merge([bx([0, 0.022, 0], [0.032, 0.013, 0.011], '#3a302a'), leg(0, 0.008, 0, 0.026, 0.016, 0.008, '#2e2620'), bx([0.02, 0.031, 0], [0.014, 0.012, 0.011], '#3a302a'),
+      bx([0.03, 0.028, 0], [0.008, 0.006, 0.007], '#d8d0c0'), bx([-0.021, 0.03, 0], [0.012, 0.004, 0.004], '#3a302a'), bx([0.006, 0.024, 0], [0.012, 0.01, 0.012], '#e6dfd0')]),
+    pig: K.merge([bx([0, 0.02, 0], [0.042, 0.022, 0.024], '#b8806a'), leg(0, 0.005, 0, 0.032, 0.01, 0.016, '#7a5446'), bx([0.026, 0.022, 0], [0.014, 0.016, 0.016], '#b07a64'),
+      bx([0.036, 0.02, 0], [0.006, 0.008, 0.01], '#d29a86'), bx([0.022, 0.032, 0], [0.006, 0.006, 0.018], '#9a6a56')]),
+    bird: K.paint(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array([0.02, 0, 0, -0.01, 0.012, 0.05, -0.004, 0, 0, 0.02, 0, 0, -0.004, 0, 0, -0.01, 0.012, -0.05]), 3)), '#ffffff'),
   };
-  SHAPES.bird.computeVertexNormals();
+  // the wild animals: red deer, wild boar, fox, brown bear, wolf (drawn larger than life, as the herds are)
+  const WSH = [
+    K.merge([bx([0, 0.045, 0], [0.05, 0.022, 0.018], '#8a5a32'), leg(0, 0.017, 0, 0.04, 0.034, 0.012, '#5a3a22'), bx([-0.026, 0.046, 0], [0.006, 0.016, 0.014], '#e8dcc8'),
+      bx([0.022, 0.062, 0], [0.012, 0.03, 0.012], '#8a5a32'), bx([0.032, 0.078, 0], [0.022, 0.012, 0.011], '#7a4e2c'),
+      bx([0.028, 0.094, 0.007], [0.004, 0.026, 0.003], '#d8c8a8'), bx([0.028, 0.094, -0.007], [0.004, 0.026, 0.003], '#d8c8a8'), bx([0.028, 0.104, 0], [0.016, 0.004, 0.03], '#d8c8a8')]),
+    K.merge([bx([0, 0.024, 0], [0.046, 0.026, 0.022], '#3e3228'), leg(0, 0.006, 0, 0.034, 0.012, 0.014, '#2a221c'), bx([0.03, 0.022, 0], [0.02, 0.018, 0.016], '#352a22'),
+      bx([0.042, 0.016, 0], [0.004, 0.003, 0.018], '#ece4d0'), bx([0, 0.039, 0], [0.03, 0.006, 0.006], '#241c16')]),
+    K.merge([bx([0, 0.02, 0], [0.034, 0.012, 0.012], '#c8642a'), leg(0, 0.007, 0, 0.026, 0.014, 0.008, '#3a2a20'), bx([0.022, 0.026, 0], [0.014, 0.012, 0.012], '#c8642a'),
+      bx([0.032, 0.024, 0], [0.008, 0.006, 0.006], '#e8e0d4'), bx([0.02, 0.035, 0.004], [0.004, 0.008, 0.003], '#3a2a20'), bx([0.02, 0.035, -0.004], [0.004, 0.008, 0.003], '#3a2a20'),
+      bx([-0.03, 0.018, 0], [0.028, 0.01, 0.01], '#c8642a'), bx([-0.047, 0.016, 0], [0.008, 0.01, 0.01], '#f0ece4')]),
+    K.merge([bx([0, 0.045, 0], [0.07, 0.04, 0.038], '#4a3424'), leg(0, 0.013, 0, 0.056, 0.026, 0.03, '#3a281c'), bx([0.012, 0.068, 0], [0.024, 0.012, 0.03], '#4a3424'),
+      bx([0.046, 0.05, 0], [0.026, 0.024, 0.024], '#4a3424'), bx([0.062, 0.046, 0], [0.012, 0.012, 0.012], '#6a4a32'), bx([0.044, 0.065, 0.009], [0.006, 0.006, 0.005], '#3a281c'), bx([0.044, 0.065, -0.009], [0.006, 0.006, 0.005], '#3a281c')]),
+    K.merge([bx([0, 0.03, 0], [0.046, 0.018, 0.016], '#7a7468'), leg(0, 0.011, 0, 0.036, 0.022, 0.01, '#5a5448'), bx([0.03, 0.038, 0], [0.018, 0.016, 0.014], '#7a7468'),
+      bx([0.043, 0.034, 0], [0.012, 0.008, 0.008], '#8a8478'), bx([0.028, 0.049, 0.005], [0.004, 0.008, 0.003], '#4a4438'), bx([0.028, 0.049, -0.005], [0.004, 0.008, 0.003], '#4a4438'),
+      bx([-0.034, 0.026, 0], [0.024, 0.008, 0.008], '#6a6458')]),
+  ];
+  // the charcoal burners' camps (still): the kiln, stacks of wood, a lean-to, felled trunks, stumps, the collier
+  const CAMP = K.merge([
+    spire([[0, 0.05], [0.022, 0.038], [0.04, 0]], '#3c3530'), part(new THREE.CylinderGeometry(0.008, 0.012, 0.01, 6), '#1e1a18', { y: 0.038 }),
+    bx([0.085, 0.014, 0.03], [0.05, 0.028, 0.03], '#8a6440'), bx([0.111, 0.014, 0.03], [0.002, 0.026, 0.028], '#c8a878'),
+    bx([0.08, 0.012, -0.05], [0.04, 0.024, 0.026], '#7a5636'), spire([[0, 0.028], [0.055, 0]], '#6e5a3c').translate(-0.075, 0, 0.055),
+    part(new THREE.BoxGeometry(0.1, 0.012, 0.012), '#6a4a2e', { x: -0.02, y: 0.006, z: -0.075, r: [0, 0.4, 0] }), part(new THREE.BoxGeometry(0.08, 0.011, 0.011), '#6a4a2e', { x: 0.01, y: 0.006, z: -0.095, r: [0, 0.2, 0] }),
+    bx([-0.04, 0.008, 0.085], [0.016, 0.016, 0.016], '#8a6a48'), bx([0.125, 0.008, -0.085], [0.016, 0.016, 0.016], '#8a6a48'),
+    ...person(0.045, 0.045, '#4a4038'), bx([0.05, 0.035, 0.035], [0.003, 0.06, 0.003], '#4a3a2a')]);
+  const AXE = K.merge([bx([0, 0.024, 0], [0.004, 0.048, 0.004], '#6a4a2c'), bx([0.006, 0.046, 0], [0.012, 0.011, 0.003], '#9aa0a8')]);
+  // the work in the fields: a plough team (two oxen under a yoke, the plough, the ploughman), a reaper with a scythe, a
+  // haystack
+  const TEAM = K.merge([...ox(-0.16).map(g => g.translate(0, 0, 0.022)), ...ox(-0.16).map(g => g.translate(0, 0, -0.022)), bx([0.04, 0.062, 0], [0.008, 0.008, 0.075], '#6a4a2c'),
+    bx([-0.035, 0.04, 0], [0.09, 0.006, 0.006], '#6a4a2c'), bx([-0.085, 0.014, 0], [0.04, 0.01, 0.008], '#5a3e24'), bx([-0.105, 0.03, 0], [0.026, 0.004, 0.022], '#6a4a2c'),
+    ...person(-0.125, 0, '#7a5a3a')]);
+  const REAPER = K.merge([...person(0, 0, '#8a7a5a'), bx([0.012, 0.03, 0.012], [0.004, 0.05, 0.004], '#6a4a2c'), bx([0.022, 0.007, 0.022], [0.004, 0.003, 0.034], '#b0b4b8')]);
+  const STACK = spire([[0, 1], [0.55, 0.8], [1, 0]], '#d8b45a');
+
+  const lifeMeshes = [];
+  const lm = (geo, n, mat) => { const m = many(geo, n, mat, true); lifeMeshes.push(m); return m; };
   const MV = M.movers, nMv = MV.length, BT = M.boats, nBt = BT.length, AN = A.animals || new Float32Array(0), nAn = AN.length / 6;
-  const kindsOf = (list, i, K0) => list.filter(m => m[3] === K0).length;
-  const mvMesh = [many(SHAPES.cart, kindsOf(MV, 3, 0), null, true), many(SHAPES.rider, kindsOf(MV, 3, 1), null, true), many(SHAPES.walkers, kindsOf(MV, 3, 2), null, true)];
-  const btMesh = [many(SHAPES.boat, kindsOf(BT, 3, 0), null, true), many(SHAPES.barge, kindsOf(BT, 3, 1), null, true)];
-  let nA = [0, 0, 0];
+  const kindsOf = (list, K0) => list.filter(m => m[3] === K0).length;
+  const mvMesh = [lm(SHAPES.cart, kindsOf(MV, 0)), lm(SHAPES.rider, kindsOf(MV, 1)), lm(SHAPES.walkers, kindsOf(MV, 2)), lm(SHAPES.donkeys, kindsOf(MV, 3))];
+  const btMesh = [lm(SHAPES.boat, kindsOf(BT, 0)), lm(SHAPES.barge, kindsOf(BT, 1))];
+  const nA = [0, 0, 0, 0, 0];
   for (let i = 0; i < nAn; i++) nA[AN[6 * i + 5]]++;
-  const anMesh = [many(SHAPES.sheep, nA[0], null, true), many(SHAPES.cattle, nA[1], null, true), many(SHAPES.herder, nA[2], null, true)];
-  const FL = M.flocks, nBird = FL.reduce((a, f) => a + f.n, 0);
-  const birdMat = lit({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide });
-  const birds = many(SHAPES.bird, nBird, birdMat, true);
-  const mvSlot = new Uint16Array(nMv), btSlot = new Uint16Array(nBt), anSlot = new Uint16Array(nAn);
-  { const c = [0, 0, 0]; MV.forEach((m, i) => { mvSlot[i] = c[m[3]]++; }); }
+  const anMesh = [lm(SHAPES.sheep, nA[0]), lm(SHAPES.cattle, nA[1]), lm(SHAPES.herder, nA[2]), lm(SHAPES.dog, nA[3]), lm(SHAPES.pig, nA[4])];
+  const WL = M.wild || [], nWl = WL.length, nW = [0, 0, 0, 0, 0];
+  for (const w of WL) nW[w[2]]++;
+  const wlMesh = WSH.map((g, i) => lm(g, nW[i]));
+  // the birds: small dark birds, grey geese or cranes, white storks; one mesh a kind
+  const FL = M.flocks, nB3 = [0, 0, 0];
+  for (const f of FL) nB3[f.kind || 0] += f.n;
+  const birdMat = lit({ vertexColors: true, side: THREE.DoubleSide });
+  const birdG = ['#2c2a28', '#6e6a62', '#f4f1ea'].map(c => K.paint(SHAPES.bird.clone(), c));
+  for (const g of birdG) g.computeVertexNormals();
+  const birdM = birdG.map((g, i) => lm(g, nB3[i], birdMat));
+  const BIRD_S = [0.8, 1.15, 1.45];
+  // the camps, the haystacks (placed once), the woodcutters and their axes, the plough teams and the reapers
+  const CH = M.charcoal || [], FM = M.farms || [];
+  const camps = many(CAMP, CH.length), stacks = many(STACK, FM.length * 4);
+  const cutters = lm(SHAPES.herder, CH.length * 2), axes = lm(AXE, CH.length * 2), teams = lm(TEAM, FM.length), reapers = lm(REAPER, FM.length * 3);
+  const CUT = [[-0.06, 0.07, -0.6], [0.1, -0.06, 2.4]];   // the woodcutters in a camp's frame: u, v, which way they face
+  const loc = { x: 0, z: 0 };
+  const inFrame = (X, Z, a, u, v) => { const ca = Math.cos(a), sa = Math.sin(a); loc.x = X + u * ca + v * sa; loc.z = Z - u * sa + v * ca; };
+  CH.forEach((c, i) => {
+    put(camps, i, c[0], c[1], -0.004, c[2], 1, 1, 1);
+    for (let j = 0; j < 2; j++) { inFrame(c[0], c[1], c[2], CUT[j][0], CUT[j][1]); put(cutters, 2 * i + j, loc.x, loc.z, 0, c[2] + CUT[j][2], 1, 1, 1); }
+  });
+  FM.forEach((f, i) => { for (let j = 0; j < 4; j++) { inFrame(f[0], f[1], f[2], -0.16 + j * 0.1, -0.2 - 0.03 * (j % 2)); put(stacks, 4 * i + j, loc.x, loc.z, -0.004, f[2] + j, 0.028, 0.045, 0.028); } });
+  camps.instanceMatrix.needsUpdate = stacks.instanceMatrix.needsUpdate = true;
+
+  const eu = new THREE.Euler();
+  // place instance i turned by a about y, then tipped by p about its own z (its nose down when p is negative)
+  function putTip(mesh, i, x, z, dy, a, p, sc) {
+    m4.compose(p3.set(x * k, (hAt(x, z) + dy) * k, z * k), qq.setFromEuler(eu.set(0, a, p, 'YXZ')), s3.set(sc * k, sc * k, sc * k));
+    mesh.setMatrixAt(i, m4);
+  }
+  const mvSlot = new Uint16Array(nMv), btSlot = new Uint16Array(nBt), anSlot = new Uint16Array(nAn), wlSlot = new Uint16Array(nWl);
+  { const c = [0, 0, 0, 0]; MV.forEach((m, i) => { mvSlot[i] = c[m[3]]++; }); }
   { const c = [0, 0]; BT.forEach((b, i) => { btSlot[i] = c[b[3]]++; }); }
-  { const c = [0, 0, 0]; for (let i = 0; i < nAn; i++) anSlot[i] = c[AN[6 * i + 5]]++; }
+  { const c = [0, 0, 0, 0, 0]; for (let i = 0; i < nAn; i++) anSlot[i] = c[AN[6 * i + 5]]++; }
+  { const c = [0, 0, 0, 0, 0]; WL.forEach((w, i) => { wlSlot[i] = c[w[2]]++; }); }
   const ends = (s, L) => clamp(Math.min(s, L - s) / 0.35, 0, 1);
+  const ease = u => { const i = Math.floor(u), f = u - i; return i + f * f * (3 - 2 * f); };   // walk, then stand
+  const wrap = (v, h) => { const L = 2 * h; return ((v + h) % L + L) % L - h; };
   function placeLife(t, show) {
     const sc = LIFE * show;
     for (let i = 0; i < nMv; i++) {
@@ -371,41 +446,84 @@ void main() { float a = smoothstep(vG - 0.02, vG, uShow * 1.02); if (a < 0.01) d
       const f = ends(s, L) * sc, rock = Math.sin(t * 1.3 + i) * 0.04;
       put(btMesh[b[3]], btSlot[i], at.x, at.z, 0.002, (v < 0 ? at.a + Math.PI : at.a) + rock, f, f, f);
     }
+    // the herds: each animal grazing round the herd's slowly moving middle; the dogs run round it
     for (let i = 0; i < nAn; i++) {
-      const o = 6 * i, h = M.herds[AN[o]], pace = AN[o + 3], ph = AN[o + 4] + h.ph;
+      const o = 6 * i, h = M.herds[AN[o]], pace = AN[o + 3], ph = AN[o + 4] + h.ph, kind = AN[o + 5];
       const cx = h.x + 0.05 * Math.cos(t * 0.02 + h.ph), cz = h.z + 0.05 * Math.sin(t * 0.017 + h.ph);
-      const w = t * pace * 0.35 + ph, x = cx + AN[o + 1] + 0.025 * Math.cos(w), z = cz + AN[o + 2] + 0.018 * Math.sin(w * 1.3);
-      const a = Math.atan2(-(0.018 * 1.3 * Math.cos(w * 1.3)), -0.025 * Math.sin(w)) + 0.4 * Math.sin(t * 0.7 + ph);
-      put(anMesh[AN[o + 5]], anSlot[i], x, z, 0, a, sc, sc, sc);
+      let x, z, a;
+      if (kind === 3) {
+        const ang = ph + t * pace + 0.8 * Math.sin(t * 0.4 + ph), R = h.r * 1.35 + 0.02 * Math.sin(t * 1.7 + ph);
+        x = cx + Math.cos(ang) * R; z = cz + Math.sin(ang) * R; a = Math.atan2(-Math.cos(ang), -Math.sin(ang));
+      } else {
+        const w = t * pace * 0.35 + ph;
+        x = cx + AN[o + 1] + 0.025 * Math.cos(w); z = cz + AN[o + 2] + 0.018 * Math.sin(w * 1.3);
+        a = Math.atan2(-(0.018 * 1.3 * Math.cos(w * 1.3)), -0.025 * Math.sin(w)) + 0.4 * Math.sin(t * 0.7 + ph);
+      }
+      put(anMesh[kind], anSlot[i], x, z, 0, a, sc, sc, sc);
     }
-    let b = 0;
-    for (const f of FL) {
-      const ang = f.ph + f.w * t, cx = f.x + f.r * Math.cos(ang), cz = f.z + f.r * Math.sin(ang), dir = f.w > 0 ? 1 : -1;
-      const hx = -Math.sin(ang) * dir, hz = Math.cos(ang) * dir, a = Math.atan2(-hz, hx), gy = hAt(f.x, f.z) + f.y;
-      for (let j = 0; j < f.n; j++) {
-        const row = Math.ceil(j / 2), side = j === 0 ? 0 : j % 2 ? 1 : -1, back = row * 0.09, off = side * row * 0.07;
-        const x = cx - hx * back - hz * off, z = cz - hz * back + hx * off, flap = 0.35 + 0.65 * Math.abs(Math.sin(t * 7 + j * 0.7 + f.ph));
-        m4.compose(p3.set(x * k, (gy + 0.02 * Math.sin(t * 2 + j)) * k, z * k), qq.setFromAxisAngle(Y, a), s3.set(1.6 * sc * k, 1.6 * flap * sc * k, 1.6 * sc * k));
-        birds.setMatrixAt(b++, m4);
+    // the wild animals: a group walks a while, stands, walks on, round its home
+    for (let i = 0; i < nWl; i++) {
+      const w = WL[i], r = w[5], u = ease(t * w[4] + w[3]) * 0.9 + w[3];
+      const x = w[0] + r * Math.cos(u * 0.9), z = w[1] + r * Math.sin(u * 0.7 + 1);
+      const a = Math.atan2(-0.7 * Math.cos(u * 0.7 + 1), -0.9 * Math.sin(u * 0.9));
+      put(wlMesh[w[2]], wlSlot[i], x, z, 0, a, sc, sc, sc);
+    }
+    // the woodcutters' axes, swung
+    for (let i = 0; i < CH.length; i++) for (let j = 0; j < 2; j++) {
+      const c = CH[i], a = c[2] + CUT[j][2], q = 0.5 + 0.5 * Math.sin(t * 3.1 + c[3] + j * 2.1), hit = q * q * (3 - 2 * q);
+      inFrame(c[0], c[1], c[2], CUT[j][0], CUT[j][1]);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      putTip(axes, 2 * i + j, loc.x + ca * 0.008 - sa * 0.01, loc.z - sa * 0.008 - ca * 0.01, 0.034, a, 0.7 - 2.1 * hit, sc);
+      put(cutters, 2 * i + j, loc.x, loc.z, 0, a, sc, sc, sc);
+    }
+    // the fields: the plough team up and down its strip, the reapers bending to their scythes
+    for (let i = 0; i < FM.length; i++) {
+      const f = FM[i], p = ((t * 0.035 / 0.4 + f[3]) % 2 + 2) % 2, back = p > 1, u = -0.2 + 0.4 * (back ? 2 - p : p);
+      inFrame(f[0], f[1], f[2], u, 0.08 + (Math.floor(t * 0.035 / 0.8 + f[3] / 2) % 4) * 0.012);
+      put(teams, i, loc.x, loc.z, 0, f[2] + (back ? Math.PI : 0), sc, sc, sc);
+      for (let j = 0; j < 3; j++) {
+        const g = t * 1.9 + f[3] + j * 1.3, d = (t * 0.003 + f[3]) % 0.12;
+        inFrame(f[0], f[1], f[2], -0.05 + j * 0.035 + d, -0.09 - j * 0.012);
+        putTip(reapers, 3 * i + j, loc.x, loc.z, 0, f[2] + Math.PI / 2 + 0.5 * Math.sin(g), -0.25 - 0.2 * Math.sin(g * 2), sc);
       }
     }
-    for (const m of mvMesh) m.instanceMatrix.needsUpdate = true;
-    for (const m of btMesh) m.instanceMatrix.needsUpdate = true;
-    for (const m of anMesh) m.instanceMatrix.needsUpdate = true;
-    birds.instanceMatrix.needsUpdate = true;
+    // the birds: each flock wheels round a middle that drifts across the land; fading out at the map's edge
+    const bs = [0, 0, 0];
+    for (let fi = 0; fi < FL.length; fi++) {
+      const f = FL[fi], kind = f.kind || 0, mesh = birdM[kind];
+      const mx = wrap(f.x + (f.vx || 0) * t, HW), mz = wrap(f.z + (f.vz || 0) * t, HH);
+      const ang = f.ph + f.w * t, cx = mx + f.r * Math.cos(ang), cz = mz + f.r * Math.sin(ang), dir = f.w > 0 ? 1 : -1;
+      const fade = clamp((Math.min(HW - Math.abs(cx), HH - Math.abs(cz)) - 0.3) / 1.2, 0, 1) * clamp((Math.min(HW - Math.abs(mx), HH - Math.abs(mz)) - 0.2) / 0.8, 0, 1);
+      const hx = -Math.sin(ang) * dir, hz = Math.cos(ang) * dir, a = Math.atan2(-hz, hx), gy = hAt(cx, cz) + f.y, S = BIRD_S[kind] * sc * fade;
+      for (let j = 0; j < f.n; j++) {
+        let back, off, dy;
+        if (kind === 1) { const row = Math.ceil(j / 2), side = j === 0 ? 0 : j % 2 ? 1 : -1; back = row * 0.12; off = side * row * 0.09; dy = 0; }
+        else if (kind === 2) { back = (j % 3) * 0.16 + 0.05 * Math.sin(j * 2.1); off = (j - f.n / 2) * 0.13; dy = 0.03 * Math.sin(t * 0.5 + j); }
+        else { back = 0.2 * Math.sin(j * 2.31 + 0.6 * Math.sin(t * 0.7 + j)); off = 0.22 * Math.sin(j * 1.77 + 1 + 0.5 * Math.cos(t * 0.9 + j * 0.3)); dy = 0.08 * Math.sin(j * 3.1 + t * 0.6); }
+        const x = cx - hx * back - hz * off, z = cz - hz * back + hx * off;
+        const flap = kind === 2 ? 0.75 + 0.25 * Math.sin(t * 1.5 + j) : 0.35 + 0.65 * Math.abs(Math.sin(t * (kind ? 5 : 9) + j * 0.7 + f.ph));
+        m4.compose(p3.set(x * k, (gy + dy + 0.02 * Math.sin(t * 2 + j)) * k, z * k), qq.setFromAxisAngle(Y, a), s3.set(S * k, S * flap * k, S * k));
+        mesh.setMatrixAt(bs[kind]++, m4);
+      }
+    }
+    for (let i = 0; i < lifeMeshes.length; i++) lifeMeshes[i].instanceMatrix.needsUpdate = true;
   }
-  // the smoke: puffs rising from each chimney, drifting with the wind (east), growing and fading
-  const SM = M.smoke, PUFF = 6, nP = SM.length * PUFF, sg = K.pointsGeo(nP);
-  const SP = sg.attributes.position.array, SZ = sg.attributes.aSize.array, SAa = sg.attributes.aA.array, smY = new Float32Array(SM.length);
-  SM.forEach(([x, z], i) => { smY[i] = hAt(x, z) + 0.05; for (let j = 0; j < PUFF; j++) sg.attributes.aCol.array.set([0.93, 0.92, 0.9], 3 * (i * PUFF + j)); });
+  // the smoke: puffs rising from each chimney, drifting with the wind (east), growing and fading; the charcoal kilns'
+  // darker, thicker and higher
+  const SMK = M.smoke.map(([x, z]) => [x, z, 0]).concat(CH.map(c => [c[0], c[1], 1])), PUFF = 6, nP = SMK.length * PUFF, sg = K.pointsGeo(nP);
+  const SP = sg.attributes.position.array, SZ = sg.attributes.aSize.array, SAa = sg.attributes.aA.array, smY = new Float32Array(SMK.length);
+  SMK.forEach(([x, z, c], i) => { smY[i] = hAt(x, z) + (c ? 0.04 : 0.05); for (let j = 0; j < PUFF; j++) sg.attributes.aCol.array.set(c ? [0.58, 0.56, 0.54] : [0.93, 0.92, 0.9], 3 * (i * PUFF + j)); });
   const smoke = new THREE.Points(sg, K.points(set, { additive: false }));
   smoke.frustumCulled = false;
   set.group.add(smoke);
   function placeSmoke(t, show) {
-    for (let i = 0; i < SM.length; i++) for (let j = 0; j < PUFF; j++) {
-      const p = i * PUFF + j, age = ((t * 0.09 + j / PUFF + i * 0.137) % 1 + 1) % 1;
-      SP[3 * p] = (SM[i][0] + age * 0.22 + 0.02 * Math.sin(t + j)) * k; SP[3 * p + 1] = (smY[i] + age * 0.42) * k; SP[3 * p + 2] = (SM[i][1] - age * 0.06) * k;
-      SZ[p] = (0.035 + 0.11 * age) * k; SAa[p] = 0.55 * Math.sin(Math.PI * Math.min(1, age * 1.2)) * show;
+    for (let i = 0; i < SMK.length; i++) {
+      const c = SMK[i][2];
+      for (let j = 0; j < PUFF; j++) {
+        const p = i * PUFF + j, age = ((t * (c ? 0.06 : 0.09) + j / PUFF + i * 0.137) % 1 + 1) % 1;
+        SP[3 * p] = (SMK[i][0] + age * (c ? 0.3 : 0.22) + 0.02 * Math.sin(t + j)) * k; SP[3 * p + 1] = (smY[i] + age * (c ? 0.75 : 0.42)) * k; SP[3 * p + 2] = (SMK[i][1] - age * 0.06) * k;
+        SZ[p] = (c ? 0.05 + 0.2 * age : 0.035 + 0.11 * age) * k; SAa[p] = (c ? 0.7 : 0.55) * Math.sin(Math.PI * Math.min(1, age * 1.2)) * show;
+      }
     }
     sg.attributes.position.needsUpdate = sg.attributes.aSize.needsUpdate = sg.attributes.aA.needsUpdate = true;
   }
@@ -453,10 +571,8 @@ void main() { float a = smoothstep(vG - 0.02, vG, uShow * 1.02); if (a < 0.01) d
       const tv = clamp(S.land_trees, 0, 1);
       for (const m of treeM) m.visible = tv > 0.02;
       const life = clamp(S.land_life, 0, 1), lv = life > 0.01;
-      for (const m of mvMesh) m.visible = lv;
-      for (const m of btMesh) m.visible = lv;
-      for (const m of anMesh) m.visible = lv;
-      birds.visible = smoke.visible = lv;
+      for (let i = 0; i < lifeMeshes.length; i++) lifeMeshes[i].visible = lv;
+      smoke.visible = lv;
       if (lv) { placeLife(t, life); placeSmoke(t, life); }
       placePins(S);
       const gv = clamp(S.land_graves, 0, 1), ge = gv * gv * (3 - 2 * gv);

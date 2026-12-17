@@ -257,6 +257,29 @@ const blk = (A, fx, fy) => {   // the page's bilinear read of a block raster at 
 const forest = (fx, fy) => blk(forB, fx, fy), marsh = (fx, fy) => blk(wetB, fx, fy);
 log('woodland and marsh');
 
+// ------------------------------------------------------------------------------ the charcoal burners in the woods --
+// their clearings: deep in the woodland (over 0.8), on gentle ground, 0.8 to 5 km from a village and 2.5 km apart, off
+// the roads. Each has a smoking kiln, stacks of wood and two woodcutters (the set draws them)
+const blkAt = (A, fx, fy) => A[clamp((fy / B4) | 0, 0, BH - 1) * BW + clamp((fx / B4) | 0, 0, BW - 1)];
+const roadDist = (fx, fy) => {   // pixels to the nearest road (its drawn points)
+  let best = Infinity;
+  for (const r of roads) for (let i = 0; i + 1 < r.pts.length; i++) {
+    const [ax, ay] = r.pts[i], [bx, by] = r.pts[i + 1], dx = bx - ax, dy = by - ay, t = clamp(((fx - ax) * dx + (fy - ay) * dy) / (dx * dx + dy * dy || 1e-9), 0, 1);
+    best = Math.min(best, Math.hypot(fx - ax - dx * t, fy - ay - dy * t));
+  }
+  return best;
+};
+const CR = rng(31), charcoal = [];
+for (let n = 0; charcoal.length < 16 && n < 40000; n++) {
+  const fx = 12 + CR() * (W - 24), fy = 12 + CR() * (H - 24), x = kx(fx), z = kz(fy);
+  if (forest(fx, fy) < 0.8 || blkAt(slope, fx, fy) > 9 || hAt(fx, fy) > 650 || isWater(fx, fy) || sdR[(fy | 0) * W + (fx | 0)] > -5) continue;
+  let dv = Infinity;
+  for (const v of sites) if (v.huts) dv = Math.min(dv, Math.hypot(v.cx - x, v.cz - z));
+  if (dv < 0.8 || dv > 5 || charcoal.some(c => Math.hypot(c.x - x, c.z - z) < 2.5)) continue;
+  charcoal.push({ x, z, fx, fy, a: CR() * 6.2832, ph: CR() * 100 });
+}
+log(`charcoal burners: ${charcoal.length}`);
+
 // ---------------------------------------------------------------------------------------------- the ground's colour --
 // The page's height tints and shading (light from the north-west, the relief three times as steep), its woodland and
 // marsh, plus fields about the villages (strips of grain, green crops and fallow, each village's turned its own way),
@@ -271,7 +294,19 @@ function tint(h, c) {
 // the fields: per village a field area (within 1.6 km, fading out), turned by a village's own angle; strips 2.6 px wide
 // and 9 to 14 px long, each a crop
 const CROPS = [[214, 192, 120], [188, 178, 104], [150, 172, 92], [126, 158, 86], [164, 134, 96], [200, 186, 140]];
-const fieldVillages = sites.filter(s => s.huts && !s.ruins).map(s => ({ fx: s.fcx, fy: s.fcy, rot: R() * Math.PI, seed: (R() * 1e6) | 0, r: (s.type === 'settlement' ? 1.9 : 1.4) / LT }));
+const fieldVillages = sites.filter(s => s.huts && !s.ruins).map(s => ({ fx: s.fcx, fy: s.fcy, rot: R() * Math.PI, seed: (R() * 1e6) | 0, r: (s.type === 'settlement' ? 1.9 : 1.4) / LT, village: true }));
+// and more fields in the open land of the plain (farmsteads off the map's sites): flat, dry, below 330 m, out of the
+// woods and marshes, within 2.5 km of a road and 2.2 km from other fields
+{
+  const FR = rng(37);
+  for (let n = 0, m = 0; m < 22 && n < 30000; n++) {
+    const fx = 30 + FR() * (W - 60), fy = 30 + FR() * (H - 60);
+    if (forest(fx, fy) > 0.15 || marsh(fx, fy) > 0.2 || hAt(fx, fy) > 330 || blkAt(slope, fx, fy) > 2 || isWater(fx, fy) || sdW[(fy | 0) * W + (fx | 0)] > -12) continue;
+    if (roadDist(fx, fy) > 2.5 / LT || fieldVillages.some(v => Math.hypot(v.fx - fx, v.fy - fy) < 2.2 / LT)) continue;
+    fieldVillages.push({ fx, fy, rot: FR() * Math.PI, seed: (FR() * 1e6) | 0, r: (0.9 + 0.5 * FR()) / LT, village: false });
+    m++;
+  }
+}
 const img = new Uint8Array(W * H * 3), c = [0, 0, 0], mpp = LT * 1000;
 for (let y = 0; y < H; y++) {
   const yu = Math.max(0, y - 1), yd = Math.min(H - 1, y + 1);
@@ -305,7 +340,7 @@ for (let y = 0; y < H; y++) {
           const si = Math.floor(u / 2.6), len = 9 + 5 * hash2(si, v.seed), bk = Math.floor((w + 50 * hash2(si, v.seed + 1)) / len);
           const crop = CROPS[(hash2(si * 7 + bk, v.seed + 3) * CROPS.length) | 0];
           const edge = Math.min(u / 2.6 - si, 1 - (u / 2.6 - si)) < 0.12 ? 0.9 : 1;
-          const k = (0.62 * (1 - sstep((d / v.r - 0.55) / 0.45)) * (vnoise(x / 9 + v.seed, y / 9) > 0.32 ? 1 : 0.15)) * (1 - fo) * (1 - mr);
+          const k = (0.78 * (1 - sstep((d / v.r - 0.55) / 0.45)) * (vnoise(x / 9 + v.seed, y / 9) > 0.32 ? 1 : 0.15)) * (1 - fo) * (1 - mr);
           c[0] += (crop[0] * edge - c[0]) * k; c[1] += (crop[1] * edge - c[1]) * k; c[2] += (crop[2] * edge - c[2]) * k;
           break;
         }
@@ -332,6 +367,16 @@ for (const s of sites) {
     if (Math.abs(u) > bw || Math.abs(v) > bl || u + bw + (v + bl) < cut || sdW[y * W + x] > 0) continue;
     const q = 3 * (y * W + x);
     img[q] += (214 - img[q]) * 0.45; img[q + 1] += (203 - img[q + 1]) * 0.45; img[q + 2] += (176 - img[q + 2]) * 0.45;
+  }
+}
+// the charcoal burners' clearings: trodden ground, black about the kiln
+for (const c of charcoal) {
+  const p = Math.round(0.11 / LT) + 1;
+  for (let y = Math.max(0, (c.fy | 0) - p); y <= Math.min(H - 1, (c.fy | 0) + p); y++) for (let x = Math.max(0, (c.fx | 0) - p); x <= Math.min(W - 1, (c.fx | 0) + p); x++) {
+    const d = Math.hypot(x + 0.5 - c.fx, y + 0.5 - c.fy) * LT, q = 3 * (y * W + x);
+    if (d > 0.11) continue;
+    const kk = 0.85 * (1 - sstep((d / 0.11 - 0.6) / 0.4)), col = d < 0.045 ? [52, 44, 36] : [128, 108, 74];
+    for (let j = 0; j < 3; j++) img[q + j] += (col[j] - img[q + j]) * kk;
   }
 }
 // the arrows beside the roads where they leave the map (the page's roadArrows): a light outline, a dark shaft and head
@@ -397,7 +442,7 @@ log(`grid ${GX} x ${GY} (${GX * GY} vertices, ${2 * (GX - 1) * (GY - 1)} triangl
 // (on the hills, above about 400 m), 2 a poplar (tall and slim, by the water). x and z in sixteenths of a pixel
 const TR = rng(11), trees = [];
 const onRoad = (fx, fy) => { const x = fx | 0, y = fy | 0; return x >= 0 && y >= 0 && x < W && y < H && sdR[y * W + x] > -2.5; };
-const free = (fx, fy) => fx > 2 && fy > 2 && fx < W - 2 && fy < H - 2 && !isWater(fx, fy) && sdW[(fy | 0) * W + (fx | 0)] < -1 && !onRoad(fx, fy);
+const free = (fx, fy) => fx > 2 && fy > 2 && fx < W - 2 && fy < H - 2 && !isWater(fx, fy) && sdW[(fy | 0) * W + (fx | 0)] < -1 && !onRoad(fx, fy) && !charcoal.some(c => Math.abs(c.fx - fx) < 5.5 && Math.abs(c.fy - fy) < 5.5);
 const nearVillage = (fx, fy, k) => sites.some(s => s.huts && Math.hypot(fx - s.fcx, fy - s.fcy) < (s.spread + k) / LT);
 for (let n = 0; trees.length < 11000 && n < 11000 * 14; n++) {
   const fx = 2 + TR() * (W - 4), fy = 2 + TR() * (H - 4);
@@ -460,7 +505,15 @@ for (const s of sites) {
 // buildings inside (most a ruin, a few roofed again, some gone), the canabae about it, a few graves, and the civil town
 const RU = rng(RR.seed);
 const STONE = COL.stone, roofs = [];
-const ruin = (x, z, ang, L, Wd, Hh, col) => { if (!isWater(fxOf(x), fyOf(z))) bld.push([x, z, ang, L, Wd, Hh, 0, col === undefined ? STONE[(RU() * STONE.length) | 0] : col]); };
+// (the ruins are drawn larger than life, as the villages' houses are: walls thicker and higher, towers wider, so that
+// Vindobona stands out among the villages; their plan, the fortress's size and turn, is the page's)
+const RUIN_H = 2.6, RUIN_T = 2.2, TOWER_W = 1.5;
+const ruin = (x, z, ang, L, Wd, Hh, col) => {
+  if (isWater(fxOf(x), fyOf(z))) return;
+  if (col === COL.grave) { bld.push([x, z, ang, L * 1.6, Wd * 1.6, Hh * 1.8, 0, col]); return; }
+  const tower = Wd > 0.015, w = tower ? Wd * TOWER_W : Wd * RUIN_T;
+  bld.push([x, z, ang, tower ? L * TOWER_W : L, w, Hh * RUIN_H, 0, col === undefined ? STONE[(RU() * STONE.length) | 0] : col]);
+};
 const frame = (lat, lon, deg) => {
   const x0 = kx(rx(lon)), z0 = kz(ry(lat)), a = deg * D2R, ca = Math.cos(a), sa = Math.sin(a);
   return { at: (u, v) => [x0 + u * ca - v * sa, z0 + u * sa + v * ca], ang: (u, v) => { const X = u * ca - v * sa, Zz = u * sa + v * ca; return Math.atan2(-Zz, X); } };
@@ -480,7 +533,7 @@ function building(F, u0, v0, u1, v1, o) {
   if (r < o.gone + o.roofed) {
     const [x, z] = F.at((u0 + u1) / 2, (v0 + v1) / 2);
     if (isWater(fxOf(x), fyOf(z))) return;
-    bld.push([x, z, F.ang(1, 0), u1 - u0, v1 - v0, 0.016, 2, COL.plaster]);
+    bld.push([x, z, F.ang(1, 0), u1 - u0, v1 - v0, 0.016 * RUIN_H, 2, COL.plaster]);
     if (RU() < 0.45 && smoke.length < 40) smoke.push([x, z]);
     return;
   }
@@ -567,6 +620,8 @@ roadPaths.forEach((p, i) => {
     const r = LR(), kind = r < 0.55 ? 0 : r < 0.8 ? 1 : 2, dir = LR() < 0.5 ? -1 : 1;
     movers.push([i, +(LR() * L).toFixed(3), dir * [0.11, 0.32, 0.07][kind] * (0.85 + 0.3 * LR()), kind]);
   }
+  // and strings of pack donkeys with their driver, beside the carts
+  for (let k = 0, nd = Math.max(1, Math.min(3, Math.round(L / 9))); k < nd; k++) movers.push([i, +(LR() * L).toFixed(3), (LR() < 0.5 ? -1 : 1) * 0.06 * (0.85 + 0.3 * LR()), 3]);
 });
 // the boats: on the wider arms (100 m or more over most of their length, 3 km or longer), most going downstream (east
 // and south-east), a few rowed up; each arm's path turned to run downstream
@@ -584,28 +639,80 @@ rivPaths.forEach((p, i) => {
   const L = lenOf(p), n = Math.max(1, Math.round(L / 9));
   for (let k = 0; k < n; k++) { const up = LR() < 0.25; boats.push([i, +(LR() * L).toFixed(3), up ? -0.06 : 0.13 + 0.06 * LR(), LR() < 0.35 ? 1 : 0]); }
 });
-// the herds: by each village, sheep or cattle with their herder, grazing round a slowly moving middle
+// the herds, each round a slowly moving middle: kind 0 sheep (a shepherd and one or two dogs), 1 cattle (a herder),
+// 2 pigs (a swineherd). Sheep by every village (two flocks by a settlement), pigs by most, toward the woods' edge where
+// they can; cattle on the meadows by the river, near the villages and along the arms
 const herds = [];
+const dry = (x, z) => { const fx = fxOf(x), fy = fyOf(z); return inMap(x, z) && !isWater(fx, fy) && !onRoad(fx, fy) && sdW[(fy | 0) * W + (fx | 0)] < -3; };
+const rivBlk = (x, z) => blkAt(rivD, fxOf(x), fyOf(z));   // blocks (about 100 m) to the water, 14 and more: far
+function herdAt(cx, cz, d0, d1, kind, n, r, ok) {
+  for (let tries = 0; tries < 40; tries++) {
+    const a = LR() * Math.PI * 2, d = d0 + LR() * (d1 - d0), x = cx + Math.cos(a) * d, z = cz + Math.sin(a) * d, fx = fxOf(x), fy = fyOf(z);
+    if (!dry(x, z) || forest(fx, fy) > 0.4 || marsh(fx, fy) > 0.5 || (ok && !ok(x, z, fx, fy))) continue;
+    herds.push({ x: +x.toFixed(4), z: +z.toFixed(4), kind, n, r, ph: +(LR() * 100).toFixed(2) });
+    return true;
+  }
+  return false;
+}
 for (const s of sites) {
   if (!s.huts) continue;
-  const nh = s.type === 'settlement' ? 2 : 1;
-  for (let k = 0; k < nh; k++) {
-    for (let tries = 0; tries < 12; tries++) {
-      const a = LR() * Math.PI * 2, d = s.spread + 0.18 + LR() * 0.3, x = s.cx + Math.cos(a) * d, z = s.cz + Math.sin(a) * d, fx = fxOf(x), fy = fyOf(z);
-      if (!inMap(x, z) || isWater(fx, fy) || forest(fx, fy) > 0.4 || onRoad(fx, fy)) continue;
-      const kind = LR() < 0.6 ? 0 : 1, n = kind ? 3 + ((LR() * 4) | 0) : 6 + ((LR() * 6) | 0);
-      herds.push({ x: +x.toFixed(4), z: +z.toFixed(4), kind, n, r: kind ? 0.06 : 0.05, ph: +(LR() * 100).toFixed(2) });
-      break;
-    }
+  for (let k = 0, nh = s.type === 'settlement' ? 2 : 1; k < nh; k++) herdAt(s.cx, s.cz, s.spread + 0.18, s.spread + 0.6, 0, 12 + ((LR() * 11) | 0), 0.15);
+  if (LR() < 0.7) {
+    const n = 5 + ((LR() * 5) | 0);
+    herdAt(s.cx, s.cz, s.spread + 0.12, s.spread + 0.9, 2, n, 0.085, (x, z, fx, fy) => forest(fx, fy) > 0.08) || herdAt(s.cx, s.cz, s.spread + 0.12, s.spread + 0.5, 2, n, 0.085);
+  }
+  herdAt(s.cx, s.cz, s.spread + 0.2, 2.6, 1, 5 + ((LR() * 6) | 0), 0.17, (x, z) => { const b = rivBlk(x, z); return b >= 1 && b <= 4; });
+}
+for (let k = 0, n = 0; k < 12 && n < 400; n++) {   // more cattle along the arms
+  const p = rivPaths[(LR() * rivPaths.length) | 0], q = p[(LR() * p.length) | 0];
+  if (herdAt(q[0], q[1], 0.15, 0.6, 1, 5 + ((LR() * 6) | 0), 0.17, (x, z) => { const b = rivBlk(x, z); return b >= 1 && b <= 4 && !herds.some(h => h.kind === 1 && Math.hypot(h.x - x, h.z - z) < 1.5); })) k++;
+}
+
+// the wild animals of the woods, in groups about a home in the woodland (its edge and clearings most, where they would
+// be seen), each roaming round it: kind 0 red deer, 1 wild boar, 2 fox, 3 brown bear (on the hills), 4 wolves; never
+// within 600 m of a village. Each animal: [x, z (its own home), kind, phase (the group's), pace, roaming radius]
+const WR = rng(41), wild = [];
+const WILD = [{ kind: 0, groups: 46, n: [2, 5], f: [0.42, 0.9], hmin: 0, r: 0.22 }, { kind: 1, groups: 24, n: [3, 6], f: [0.5, 1.01], hmin: 0, r: 0.18 },
+  { kind: 2, groups: 34, n: [1, 1], f: [0.3, 0.85], hmin: 0, r: 0.28 }, { kind: 3, groups: 9, n: [1, 1], f: [0.7, 1.01], hmin: 380, r: 0.25 },
+  { kind: 4, groups: 7, n: [3, 4], f: [0.6, 1.01], hmin: 250, r: 0.35 }];
+for (const w of WILD) for (let g = 0, tries = 0; g < w.groups && tries < 60000; tries++) {
+  const fx = 10 + WR() * (W - 20), fy = 10 + WR() * (H - 20), x = kx(fx), z = kz(fy), fo = forest(fx, fy);
+  if (fo < w.f[0] || fo > w.f[1] || !dry(x, z) || hAt(fx, fy) < w.hmin || sites.some(v => v.huts && Math.hypot(v.cx - x, v.cz - z) < 0.6)) continue;
+  if (wild.some(a => a[2] === w.kind && Math.hypot(a[0] - x, a[1] - z) < 1.2)) continue;
+  const n = w.n[0] + ((WR() * (w.n[1] - w.n[0] + 1)) | 0), ph = WR() * 100, pace = 0.08 + WR() * 0.08;
+  for (let m = 0; m < n; m++) { const a = WR() * 6.283, d = m ? 0.02 + 0.03 * WR() : 0; wild.push([+(x + Math.cos(a) * d).toFixed(4), +(z + Math.sin(a) * d).toFixed(4), w.kind, +(ph + m * 0.07).toFixed(2), +(pace * (0.95 + 0.1 * WR())).toFixed(3), w.r]); }
+  g++;
+}
+
+// the work in the fields: by most of the villages and farmsteads with fields, a plough team going up and down a strip
+// (along the strips' way), three reapers, and haystacks; [x, z, angle (the strips' way, about y), phase]
+const farms = [];
+for (const v of fieldVillages) {
+  if (LR() < 0.25) continue;
+  for (let tries = 0; tries < 30; tries++) {
+    const a = LR() * 6.283, d = (v.village ? 0.45 + 0.35 * LR() : 0.15 + 0.4 * LR()) * v.r, fx = v.fx + Math.cos(a) * d, fy = v.fy + Math.sin(a) * d, x = kx(fx), z = kz(fy);
+    if (!dry(x, z) || forest(fx, fy) > 0.1 || marsh(fx, fy) > 0.2 || blkAt(slope, fx, fy) > 3 || hAt(fx, fy) > 360) continue;
+    if (sites.some(s => s.huts && Math.hypot(s.cx - x, s.cz - z) < s.spread + 0.12)) continue;
+    farms.push([+x.toFixed(4), +z.toFixed(4), +(-v.rot).toFixed(4), +(LR() * 100).toFixed(2)]);
+    break;
   }
 }
-// the birds: flocks in a V over the river and the marshes, round wide circles
+
+// the birds, over the whole land: each flock wheels round a middle that drifts across the map (and comes in again on
+// the other side): kind 0 small birds in a loose cloud, 1 geese or cranes in a V, 2 white storks by the river, low
 const flocks = [];
-for (let k = 0; k < 7; k++) {
-  const p = rivPaths[(LR() * rivPaths.length) | 0], q = p[(LR() * p.length) | 0];
-  flocks.push({ x: q[0], z: q[1], r: +(1.2 + LR() * 2.2).toFixed(2), y: +(0.7 + LR() * 0.6).toFixed(2), w: +((LR() < 0.5 ? -1 : 1) * (0.05 + LR() * 0.04)).toFixed(3), ph: +(LR() * 6.28).toFixed(2), n: 5 + ((LR() * 5) | 0) });
+for (let k = 0; k < 28; k++) {
+  const kind = k < 6 ? 2 : k < 15 ? 1 : 0;
+  let x, z;
+  if (kind === 2) { const p = rivPaths[(LR() * rivPaths.length) | 0], q = p[(LR() * p.length) | 0]; x = q[0]; z = q[1]; }
+  else { x = (LR() * 2 - 1) * (HW - 2); z = (LR() * 2 - 1) * (HH - 2); }
+  const da = LR() * 6.283, v = kind === 2 ? 0.006 : 0.015 + LR() * 0.03;
+  flocks.push({ x: +x.toFixed(3), z: +z.toFixed(3), kind, r: +((kind === 2 ? 0.6 : 1.5) + LR() * (kind === 2 ? 1 : 3.5)).toFixed(2),
+    y: +((kind === 2 ? 0.35 : kind === 1 ? 0.9 : 0.6) + LR() * 0.6).toFixed(2), w: +((LR() < 0.5 ? -1 : 1) * (0.04 + LR() * 0.05)).toFixed(3),
+    vx: +(Math.cos(da) * v).toFixed(4), vz: +(Math.sin(da) * v).toFixed(4), ph: +(LR() * 6.28).toFixed(2),
+    n: kind === 0 ? 10 + ((LR() * 12) | 0) : kind === 1 ? 7 + ((LR() * 7) | 0) : 3 + ((LR() * 4) | 0) });
 }
-log(`life: ${movers.length} on the roads, ${boats.length} boats on ${rivPaths.length} arms, ${herds.length} herds (${herds.reduce((a, h) => a + h.n, 0)} animals), ${flocks.length} flocks, ${smoke.length} chimneys`);
+log(`life: ${movers.length} on the roads (${movers.filter(m => m[3] === 3).length} pack donkeys), ${wild.length} wild animals, ${farms.length} field works, ${boats.length} boats on ${rivPaths.length} arms, ${herds.length} herds (${herds.reduce((a, h) => a + h.n, 0)} animals), ${flocks.length} flocks, ${smoke.length} chimneys`);
 
 // ------------------------------------------------------------------------------------------- the cemetery plans --
 // each cemetery's graves (the polygons of grave_outlines.geojson) in metres about the cemetery's middle (x east, z
@@ -638,8 +745,10 @@ log(`cemetery plans: ${plans.map(p => `${p.name} ${p.n} graves, ${Math.round(2 *
 // each animal of each herd: [herd, offset x, offset z, its own pace, its phase, kind (0 sheep, 1 cattle, 2 the herder)]
 const animals = [];
 herds.forEach((h, i) => {
-  for (let k = 0; k < h.n; k++) { const a = LR() * 6.283, d = Math.sqrt(LR()) * h.r; animals.push([i, Math.cos(a) * d, Math.sin(a) * d, 0.15 + LR() * 0.3, LR() * 6.283, h.kind]); }
+  const kind = [0, 1, 4][h.kind];   // animals: 0 sheep, 1 cattle, 2 herder, 3 dog, 4 pig
+  for (let k = 0; k < h.n; k++) { const a = LR() * 6.283, d = Math.sqrt(LR()) * h.r; animals.push([i, Math.cos(a) * d, Math.sin(a) * d, 0.15 + LR() * 0.3, LR() * 6.283, kind]); }
   animals.push([i, h.r * 1.4, 0, 0.12, LR() * 6.283, 2]);
+  if (h.kind === 0) for (let d = 0, nd = 1 + (LR() < 0.5 ? 1 : 0); d < nd; d++) animals.push([i, h.r * 1.35, 0, 0.5 + LR() * 0.4, LR() * 6.283, 3]);
 });
 const aniA = new Float32Array(animals.length * 6);
 animals.forEach((a, i) => aniA.set(a, 6 * i));
@@ -671,10 +780,11 @@ const meta = {
   grid: { step: STEP, nx: GX, ny: GY },
   counts: { danube: danube.length, danubeVerts: danVerts, roads: roads.length, roadVerts: roadsGj.reduce((a, f) => a + f.geometry.coordinates.length, 0),
     roadsExtended: roads.filter(r => r.ext).length, sites: sites.length, sitesAll: sitesGj.length, graves: gravesGj.length, trees: trees.length,
-    buildings: bld.length, movers: movers.length, boats: boats.length, herds: herds.length, animals: animals.length, flocks: flocks.length, smoke: smoke.length },
+    buildings: bld.length, movers: movers.length, boats: boats.length, herds: herds.length, animals: animals.length, flocks: flocks.length, smoke: smoke.length, wild: wild.length, farms: farms.length, charcoal: charcoal.length, fields: fieldVillages.length },
   colours: SET.period_colours,
   roads: roads.map(r => ({ id: r.id, name: r.name, type: r.type, certainty: r.certainty, ext: !!r.ext, len: r4(lenOf(r.pts.map(([fx, fy]) => [kx(fx), kz(fy)]))) })),
-  roadPaths, movers, rivPaths, boats, herds, flocks, smoke: smoke.map(([x, z]) => [r4(x), r4(z)]), plans,
+  roadPaths, movers, rivPaths, boats, herds, flocks, smoke: smoke.map(([x, z]) => [r4(x), r4(z)]), plans, wild, farms,
+  charcoal: charcoal.map(c => [r4(c.x), r4(c.z), r4(c.a), +c.ph.toFixed(2)]),
   sites: sites.map(s => ({ name: s.name, what: s.what, where: s.where, type: s.type, period: s.period, prec: s.prec, place: s.place, status: s.status, date: s.date, src: s.src,
     ruins: !!s.ruins, uncertain: !!s.uncertain, x: r4(s.x), z: r4(s.z), hx: r4(s.cx), hz: r4(s.cz), houses: s.nHouses || 0 })),
   towns: SET.towns.map(([t, lat, lon]) => [t, r4(kx(rx(lon))), r4(kz(ry(lat)))]),
