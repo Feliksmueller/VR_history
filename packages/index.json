@@ -5,7 +5,8 @@
     "empire-network",
     "roman-roads",
     "afroeurasian-mobility-atlas",
-    "constantinople"
+    "constantinople",
+    "histogenes"
   ],
   "packages": [
     {
@@ -125,6 +126,30 @@
         "data/tex/walls.jpg": "a498749f625e6bbd",
         "main.js": "122f1601ad4c60c4",
         "story.json": "4810b48117b92838"
+      }
+    },
+    {
+      "key": "histogenes",
+      "api": 1,
+      "version": "0.1.0",
+      "title": "HistoGenes",
+      "kick": "Vienna Basin, 4th–8th century",
+      "col": "#c9a25a",
+      "desc": "A flight over the land about Vienna from late Roman times to the Avars: the braided Danube, the Roman roads, 30 archaeological sites and the graves of two Avar-period cemeteries.",
+      "len": "Story 2:38",
+      "loading": "Building the Vienna Basin",
+      "authors": "FILL IN: who made it",
+      "list": "stories",
+      "needs": 350,
+      "engine": 1,
+      "fp": "fbc244875d857767",
+      "bytes": 2519481,
+      "files": {
+        "data/ground.jpg": "0de2a5234529757b",
+        "data/land.bin": "e00463e63e4f418e",
+        "data/mask.png": "52a178dd02c507c3",
+        "main.js": "dfcabe963065d5d4",
+        "story.json": "aebff7f207fb7e9b"
       }
     },
     {

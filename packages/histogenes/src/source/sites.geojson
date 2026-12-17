@@ -1,0 +1,699 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Vindobona, former legionary fortress",
+    "what": "Late Roman settlement in the former legionary fortress",
+    "where": "Wien, 1st district",
+    "type": "fort",
+    "period": "roman",
+    "prec": "exact",
+    "place": "Wien 1",
+    "status": "confirmed",
+    "date": "Late antique civilian use with a reduced garrison; fortress structures given up c. 400, new dry-stone buildings; settlement traces into the 2nd half of the 5th c.",
+    "src": "Austria-Forum, Limes: Legionslager Wien",
+    "url": "https://austria-forum.org/af/Europa_und_die_Europ%C3%A4ische_Union/Limes/Fundorte/Wien/Legionslager_Wien",
+    "ruins": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.370278,
+     48.210833
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Vindobona, civil town (Zivilstadt)",
+    "what": "Late Roman civil town",
+    "where": "Wien, 3rd district",
+    "type": "settlement",
+    "period": "roman",
+    "prec": "approx",
+    "place": "Wien 3, along the Rennweg",
+    "status": "NOT verified for 300+",
+    "date": "Municipium Vindobona along today's Rennweg; according to the Wien Geschichte Wiki gradually given up between 250 and 300. Use after 300 is not attested in the sources read; shown on request (Felix, 17 Dec 2026).",
+    "src": "Austria-Forum, Limes: Zivilstadt Wien; Wien Geschichte Wiki: Römische Kaiserzeit",
+    "url": "https://austria-forum.org/af/Europa_und_die_Europ%C3%A4ische_Union/Limes/Fundorte/Wien/Zivilstadt_Wien",
+    "ruins": true,
+    "uncertain": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3878,
+     48.1942
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Klosterneuburg, fort",
+    "what": "Late Roman fort",
+    "where": "Klosterneuburg",
+    "type": "fort",
+    "period": "roman",
+    "prec": "approx",
+    "place": "Klosterneuburg, under Stiftsplatz / Kreuzgang / Albrechtsgasse",
+    "status": "confirmed",
+    "date": "Late antique U-tower and brick stamps; a 4th/5th-c. settlement recorded at Rathausplatz (2000)",
+    "src": "Austria-Forum, Limes: Kastell Klosterneuburg",
+    "url": "https://austria-forum.org/af/Europa_und_die_Europ%C3%A4ische_Union/Limes/Fundorte/Klosterneuburg/Kastell_Klosterneuburg"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3258,
+     48.3073
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Zeiselmauer (Cannabiaca), fort and burgus",
+    "what": "Late Roman fort and burgus",
+    "where": "Zeiselmauer",
+    "type": "fort",
+    "period": "roman",
+    "prec": "exact",
+    "place": "Zeiselmauer",
+    "status": "confirmed",
+    "date": "Burgus under Valentinian I (364–375); fort left to civilian refugees; destroyed c. 453 (Ubl) or c. 460",
+    "src": "Austria-Forum / de.wikipedia: Kastell Zeiselmauer",
+    "url": "https://austria-forum.org/af/AustriaWiki/Kastell_Zeiselmauer"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.177194,
+     48.329028
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwechat (Ala Nova), fort",
+    "what": "Late Roman fort",
+    "where": "Schwechat",
+    "type": "fort",
+    "period": "roman",
+    "prec": "exact",
+    "place": "Schwechat, Alanovaplatz",
+    "status": "confirmed",
+    "date": "Late rebuilding phase of the 4th/5th c.: military camp converted into a civilian settlement in stone",
+    "src": "Austria-Forum: Kastell Ala Nova",
+    "url": "https://austria-forum.org/af/AustriaWiki/Kastell_Ala_Nova"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.469909,
+     48.143917
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Unterlaa, villa rustica",
+    "what": "Late Roman villa rustica",
+    "where": "Wien, 10th district",
+    "type": "villa",
+    "period": "roman",
+    "prec": "exact",
+    "place": "Wien 10, Klederinger Straße, around the Johanneskirche",
+    "status": "confirmed",
+    "date": "Roman farm that lasted to the beginning of the Migration Period (Harl 1975)",
+    "src": "Wien Geschichte Wiki: Unterlaaer Kirche",
+    "url": "https://www.geschichtewiki.wien.gv.at/Unterlaaer_Kirche"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.4205,
+     48.13196
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Baden (Aquae)",
+    "what": "Late Roman settlement",
+    "where": "Baden bei Wien",
+    "type": "settlement",
+    "period": "roman",
+    "prec": "locality",
+    "place": "Baden bei Wien",
+    "status": "NOT verified for 300+",
+    "date": "Roman settlement named in the Itinerarium Antonini; occupation after 300 not verified in the sources I read",
+    "src": "Austria-Forum, AEIOU: Aquae",
+    "url": "https://austria-forum.org/af/AEIOU/Aquae",
+    "uncertain": true
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.234,
+     48.0065
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Mödling, Lombard-period cemetery",
+    "what": "Lombard period cemetery",
+    "where": "Mödling",
+    "type": "cemetery",
+    "period": "lombard",
+    "prec": "approx",
+    "place": "Mödling, between Guntramsdorfer Straße and Weißes-Kreuz-Gasse",
+    "status": "confirmed",
+    "date": "Mid-6th c.; perhaps the burial place of a single farmstead (Stadler 1979)",
+    "src": "Austria-Forum: Gräberfeld von Mödling",
+    "url": "https://austria-forum.org/af/AustriaWiki/Gr%C3%A4berfeld_von_M%C3%B6dling"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.2855,
+     48.079
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwechat, Frauenfeld cemetery",
+    "what": "Lombard period cemetery",
+    "where": "Schwechat",
+    "type": "cemetery",
+    "period": "lombard",
+    "prec": "approx",
+    "place": "Schwechat, Flur Frauenfeld, south of the fort",
+    "status": "confirmed",
+    "date": "Migration period; grave 35 dated to the 6th c.",
+    "src": "E. Nowotny, Ein langobardisches Bronze-Becken?; Austria-Forum: Kastell Ala Nova",
+    "url": "https://door.donau-uni.ac.at/api/object/o:3771/download"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.472,
+     48.138
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Brunn am Gebirge, Wolfholz: Lombard-period graves",
+    "what": "Lombard period cemetery",
+    "where": "Brunn am Gebirge",
+    "type": "cemetery",
+    "period": "lombard",
+    "prec": "locality",
+    "place": "Brunn am Gebirge, Flur Wolfholz",
+    "status": "existence confirmed; details not checked",
+    "date": "Lombard-period graves (Aspöck & Stadler 2003, Archaeologia Austriaca 87)",
+    "src": "Aspöck & Stadler 2003 (contents page); E. Nowotny, footnote",
+    "url": "https://door.donau-uni.ac.at/api/object/o:3771/download"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3035,
+     48.1058
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Brunn am Gebirge, Wolfholz: Avar-period settlement",
+    "what": "Avar period settlement",
+    "where": "Brunn am Gebirge",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Brunn am Gebirge, Flur Wolfholz",
+    "status": "confirmed",
+    "date": "Avar period (not dated more closely in what I read); no cemetery found",
+    "src": "Herold & Stadler 2003, Antaeus 26, 179–186; Herold 2011",
+    "url": "https://ore.exeter.ac.uk/repository/handle/10871/16796"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.303,
+     48.105
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schwechat (Ala Nova): Avar-period settlement in the fort",
+    "what": "Avar period settlement",
+    "where": "Schwechat",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Schwechat, inside the Roman fort",
+    "status": "confirmed",
+    "date": "Avar-period occupation inside the Roman fort (2010 excavation); not dated more closely",
+    "src": "Austria-Forum: Kastell Ala Nova",
+    "url": "https://austria-forum.org/af/AustriaWiki/Kastell_Ala_Nova"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.4706,
+     48.1443
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Mödling, An der Goldenen Stiege",
+    "what": "Avar period cemetery",
+    "where": "Mödling",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Mödling, An der Goldenen Stiege",
+    "status": "confirmed",
+    "date": "Avar period; the press release for Wang et al. 2025 says 8th c.",
+    "src": "Your file moe_graves_polygons.geojson; Austria-Forum: Gräberfeld von Mödling; Wang et al. 2025, Nature",
+    "url": "https://www.mpg.de/23997124/in-niederosterreich-trifft-ostasien-auf-europa"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.28154,
+     48.08087
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Leobersdorf",
+    "what": "Avar period cemetery",
+    "where": "Leobersdorf",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Leobersdorf",
+    "status": "confirmed",
+    "date": "Avar period; the press release for Wang et al. 2025 says 8th c. (monograph: Daim 1987)",
+    "src": "Your file Leo_geoGraves.geojson; Wang et al. 2025, Nature",
+    "url": "https://www.mpg.de/23997124/in-niederosterreich-trifft-ostasien-auf-europa"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.22631,
+     47.9192
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 11, Csokorgasse",
+    "what": "Avar period cemetery",
+    "where": "Wien, 11th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Wien 11 (Simmering), Csokorgasse",
+    "status": "confirmed",
+    "date": "Beginning of the 7th to late 8th c.",
+    "src": "Wien Geschichte Wiki: Awarengräber",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awarengr%C3%A4ber"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.46784,
+     48.15142
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 23, Liesing",
+    "what": "Avar period cemetery",
+    "where": "Wien, 23rd district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Wien 23 (Liesing)",
+    "status": "confirmed",
+    "date": "7th/8th c. (monograph: Moßler 1975, MAG 105)",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.284,
+     48.135
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 13, Unter-St.-Veit",
+    "what": "Avar period cemetery",
+    "where": "Wien, 13th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Wien 13, Unter-St.-Veit",
+    "status": "confirmed",
+    "date": "7th/8th c.",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.276,
+     48.188
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 6, Stumpergasse 2",
+    "what": "Avar period cemetery",
+    "where": "Wien, 6th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "approx",
+    "place": "Wien 6, Stumpergasse 2",
+    "status": "confirmed",
+    "date": "7th/8th c.",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.3448,
+     48.19365
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 12, Hervicusgasse",
+    "what": "Avar period cemetery",
+    "where": "Wien, 12th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "approx",
+    "place": "Wien 12, Hervicusgasse",
+    "status": "confirmed",
+    "date": "7th/8th c.",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.30359,
+     48.16417
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 12, Südwestfriedhof",
+    "what": "Avar period cemetery",
+    "where": "Wien, 12th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "approx",
+    "place": "Wien 12, Südwestfriedhof",
+    "status": "confirmed",
+    "date": "7th/8th c.",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.29947,
+     48.1628
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 14, Penzinger Straße",
+    "what": "Avar period cemetery",
+    "where": "Wien, 14th district",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Wien 14, Penzinger Straße",
+    "status": "confirmed",
+    "date": "7th/8th c.",
+    "src": "Wien Geschichte Wiki: Awaren",
+    "url": "https://www.geschichtewiki.wien.gv.at/Awaren"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.30513,
+     48.18988
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Achau",
+    "what": "Avar period cemetery",
+    "where": "Achau",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "approx",
+    "place": "South of Achau, on the Pottendorfer Linie railway",
+    "status": "confirmed",
+    "date": "Late 7th to 9th c. (late Avar I–III); excavated 2020",
+    "src": "ÖAW IMAFO: Next stop Achau",
+    "url": "https://www.oeaw.ac.at/en/imafo/read/next-stop-achau"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.386,
+     48.072
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Zwölfaxing",
+    "what": "Avar period cemetery",
+    "where": "Zwölfaxing",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Zwölfaxing (one part at the Burstyn-Kaserne)",
+    "status": "existence confirmed; details not checked",
+    "date": "Avar period (two monographs: Lippert; Müller 2015, Burstyn-Kaserne)",
+    "src": "Das awarenzeitliche Gräberfeld von Zwölfaxing (catalogue record)",
+    "url": "https://zenon.dainst.org/Record/000010547"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.463,
+     48.11
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Vösendorf",
+    "what": "Avar period cemetery",
+    "where": "Vösendorf",
+    "type": "cemetery",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Vösendorf (site \"S1\")",
+    "status": "existence confirmed; details not checked",
+    "date": "Avar period (\"Die awarische Bevölkerung von Vösendorf/S1\", 2017)",
+    "src": "Pany-Kucera & Wiltschke-Schrotta 2023, Ann. NHM Wien A 124 (cites the 2017 study)",
+    "url": "https://www.zobodat.at/pdf/ANNA_124A_0027-0072.pdf"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.336,
+     48.121
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Wien 22, Hirschstetten",
+    "what": "Avar period settlement",
+    "where": "Wien, 22nd district",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Wien 22 (Donaustadt), Hirschstetten",
+    "status": "from Felix’s list; no published source found by me",
+    "date": "Avar-period settlement (from your list)",
+    "src": "Felix’s site list",
+    "url": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.46321,
+     48.239292
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Oberhausen, Im Kreutzfeld",
+    "what": "Avar period settlement",
+    "where": "Oberhausen (Groß-Enzersdorf)",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Oberhausen (Groß-Enzersdorf), Flur Im Kreutzfeld",
+    "status": "from Felix’s list; no published source found by me",
+    "date": "Avar-period settlement (from your list)",
+    "src": "Felix’s site list",
+    "url": ""
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.58248,
+     48.18146
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Schönkirchen, Breitenbau",
+    "what": "Avar period settlement",
+    "where": "Schönkirchen-Reyersdorf",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Schönkirchen-Reyersdorf, Flur Breitenbau",
+    "status": "confirmed",
+    "date": "Early medieval settlement remains beside 69 Avar graves (gas-pipeline excavation 1993/94); a further 12 late Avar graves found in Schönkirchen-Reyersdorf in 1979",
+    "src": "C. Wawruschka 2009, Frühmittelalterliche Siedlungsstrukturen in Niederösterreich, cat. 3.28",
+    "url": "https://www.austriaca.at/0xc1aa5572%200x001e89e2.pdf"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.69346,
+     48.35587
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Mistelbach, Krankenhaus",
+    "what": "Avar period settlement",
+    "where": "Mistelbach",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "exact",
+    "place": "Mistelbach, under today’s hospital",
+    "status": "the sources I found describe a CEMETERY here, not a settlement",
+    "date": "Avar-period cemetery under the hospital (monograph 1996); listed as a settlement in your list",
+    "src": "Das awarische Gräberfeld von Mistelbach (UVW 1996); de.wikipedia: Mistelbach",
+    "url": "https://www.uvw.at/produkt/9297/das-awarische-graeberfeld-von-mistelbach-niederoesterreich/"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.582334,
+     48.567299
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Pellendorf (Gaweinstal)",
+    "what": "Avar period settlement",
+    "where": "Pellendorf (Gaweinstal)",
+    "type": "settlement",
+    "period": "avar",
+    "prec": "locality",
+    "place": "Pellendorf, municipality of Gaweinstal",
+    "status": "confirmed",
+    "date": "Settlement occupied from the 7th to the 10th c.; 9th/10th-c. pottery like that of Great Moravian sites",
+    "src": "K. Kühtreiber 2019, Archeologické rozhledy 71",
+    "url": "https://archeologickerozhledy.cz/index.php/ar/article/view/60"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.605,
+     48.46
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "name": "Untersiebenbrunn, princely graves",
+    "what": "Migration period cemetery",
+    "where": "Untersiebenbrunn",
+    "type": "cemetery",
+    "period": "roman",
+    "prec": "locality",
+    "place": "Untersiebenbrunn (Marchfeld)",
+    "status": "confirmed",
+    "date": "Richly furnished graves of the early 5th c. (Migration period, not Roman), found 1910; finds in the Kunsthistorisches Museum",
+    "src": "Austria-Forum: Untersiebenbrunn",
+    "url": "https://austria-forum.org/af/AEIOU/Untersiebenbrunn/Untersiebenbrunn_english"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     16.715,
+     48.252
+    ]
+   }
+  }
+ ]
+}

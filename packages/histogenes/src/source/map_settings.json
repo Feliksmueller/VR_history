@@ -1,0 +1,153 @@
+{
+ "map_window_deg": {
+  "west": 16.05,
+  "east": 16.76,
+  "south": 47.875,
+  "north": 48.6
+ },
+ "elevation_tiles": {
+  "zoom": 12,
+  "url_template": "https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png",
+  "encoding": "Terrarium PNG: height_m = R*256 + G + B/256 - 32768",
+  "projection": "Web Mercator (EPSG:3857) XYZ tiles"
+ },
+ "exaggeration": 2.5,
+ "meshStep_px": 5,
+ "danube": {
+  "minWidthM": 60,
+  "widthScale": 1
+ },
+ "period_colours": {
+  "roman": "#e0a528",
+  "lombard": "#3f86c4",
+  "avar": "#c23a4a"
+ },
+ "hidePeriods": [
+  "carol"
+ ],
+ "siteDotPx": {
+  "settled": 8,
+  "cemetery": 8
+ },
+ "towns": [
+  [
+   "Vindobona, former legionary fortress (Wien, 1st district)",
+   48.2085,
+   16.373
+  ],
+  [
+   "Zivilstadt Vindobona (Wien, 3rd district)",
+   48.1942,
+   16.3878
+  ],
+  [
+   "Mödling",
+   48.086,
+   16.283
+  ],
+  [
+   "Leobersdorf",
+   47.928,
+   16.216
+  ]
+ ],
+ "roadLabels": [
+  [
+   "Direction Carnuntum",
+   48.096,
+   16.73
+  ],
+  [
+   "Direction Ovilava",
+   48.31332,
+   16.09106
+  ],
+  [
+   "Direction Scarbantia",
+   47.89964,
+   16.40504
+  ],
+  [
+   "Direction Virunum",
+   47.886,
+   16.215
+  ]
+ ],
+ "roadArrows": [
+  [
+   48.10169,
+   16.73226,
+   48.09771,
+   16.75341
+  ],
+  [
+   48.32597,
+   16.07487,
+   48.33361,
+   16.0566
+  ],
+  [
+   47.88661,
+   16.40505,
+   47.8762,
+   16.4206
+  ],
+  [
+   47.89511,
+   16.23126,
+   47.88045,
+   16.22907
+  ]
+ ],
+ "startView": {
+  "lat": 48.095,
+  "lon": 16.334,
+  "distanceKm": 33.5,
+  "lookFromDeg": 106,
+  "tiltDeg": 48.6,
+  "cards": [
+   "Leobersdorf",
+   "Mödling"
+  ]
+ },
+ "romanRuins": {
+  "enabled": true,
+  "seed": 11,
+  "houseScaleInside": 0.35,
+  "fortress": {
+   "lat": 48.210833,
+   "lon": 16.370278,
+   "widthKm": 0.4,
+   "lengthKm": 0.5,
+   "rotDeg": 11,
+   "nwCutKm": 0.24,
+   "wallKeep": 0.62,
+   "wallH": 0.034,
+   "wallT": 0.012,
+   "towerH": 0.046,
+   "towerEveryKm": 0.06,
+   "roofedShare": 0.12,
+   "goneShare": 0.28
+  },
+  "canabae": {
+   "reachKm": 0.75,
+   "keep": 0.42,
+   "westKeep": 0.12,
+   "graves": true
+  },
+  "civilTown": {
+   "lat": 48.1942,
+   "lon": 16.3878,
+   "radiusKm": 0.42,
+   "rotDeg": 40,
+   "keep": 0.5,
+   "roofedShare": 0.04
+  }
+ },
+ "counts": {
+  "danube_segments": 144,
+  "roads": 10,
+  "sites": 30,
+  "grave_polygons": 609
+ }
+}
